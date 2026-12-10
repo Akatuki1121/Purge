@@ -41,6 +41,25 @@ namespace Purge
         public string DetectionReason => Detail;
 
         /// <summary>
+        /// サービスが削除予定(marked for deletion)かどうか。スキャン時にレジストリの
+        /// DeleteFlag で判定する。削除予定の物は削除自体が既に受理されているため、
+        /// 通常の削除対象には混ぜない。
+        /// </summary>
+        public bool IsMarkedForDeletion { get; init; }
+
+        /// <summary>
+        /// 利用者が削除対象として選べる項目かどうか。削除予定の物は対象外にする
+        /// (選んで消そうとすると「消せなかった」ように見えるため)。
+        /// </summary>
+        public bool IsSelectable => !IsMarkedForDeletion;
+
+        /// <summary>
+        /// 初期状態で選択済みにしてよい項目かどうか。
+        /// 削除予定でなく、確度が中以上の物を「おすすめ」として選択済みにする。
+        /// </summary>
+        public bool IsRecommended => IsSelectable && Confidence == ResidueConfidence.Medium;
+
+        /// <summary>
         /// EnvironmentPathカテゴリの場合、削除時にどちらのPATH変数から除去するかを保持する。
         /// Detailの文言("ユーザーPATH内"等)に依存せず削除ロジックを組めるようにするためのフィールド。
         /// </summary>
@@ -163,6 +182,9 @@ namespace Purge
 
         /// <summary>
         /// Windowsサービス登録の中からアプリ名に一致するものを探す。
+        /// 一致したサービスはレジストリ側の実体も確認し、キーが既に無い物は
+        /// 結果に含めない(列挙と実体のズレの吸収)。DeleteFlag が立っている物は
+        /// 削除予定として記録し、通常の削除対象とは分けて扱えるようにする。
         /// </summary>
         private List<ResidueItem> ScanServices(string appName, CancellationToken cancellationToken, IProgress<ScanProgress>? progress)
         {
@@ -178,11 +200,19 @@ namespace Purge
                     if (NameMatcher.IsSafeMatch(service.ServiceName, appName) ||
                         NameMatcher.IsSafeMatch(service.DisplayName, appName))
                     {
+                        var registryState = CheckServiceRegistry(service.ServiceName);
+                        if (registryState == ServiceRegistryState.Missing)
+                        {
+                            _log.Info("ResidueScan", "レジストリキーが既に無いサービスは結果に含めない", service.ServiceName);
+                            continue;
+                        }
+
                         results.Add(new ResidueItem
                         {
                             Category = ResidueCategory.Service,
                             Location = service.ServiceName,
                             Detail = $"表示名: {service.DisplayName}, 状態: {service.Status}",
+                            IsMarkedForDeletion = registryState == ServiceRegistryState.MarkedForDeletion,
                         });
                     }
                 }
@@ -198,6 +228,45 @@ namespace Purge
 
             _log.Info("ResidueScan", "サービス登録確認完了", $"{results.Count}件");
             return results;
+        }
+
+        private enum ServiceRegistryState
+        {
+            /// <summary>レジストリキーが存在しない(列挙だけに残っている)。</summary>
+            Missing,
+            /// <summary>キーが存在し、削除予定ではない。</summary>
+            Present,
+            /// <summary>キーが存在し、DeleteFlag により削除予定と分かる。</summary>
+            MarkedForDeletion,
+            /// <summary>確認自体に失敗した。列挙側の情報を優先し、通常の項目として扱う。</summary>
+            Unknown,
+        }
+
+        /// <summary>
+        /// サービスのレジストリキー(HKLM\SYSTEM\CurrentControlSet\Services配下)を見て、
+        /// キーの有無と削除予定かどうかを返す。
+        /// </summary>
+        private ServiceRegistryState CheckServiceRegistry(string serviceName)
+        {
+            try
+            {
+                using var key = Registry.LocalMachine.OpenSubKey(
+                    $@"{WellKnownConstants.RegistryKeyPaths.ServicesSubKey}\{serviceName}");
+                if (key == null)
+                {
+                    return ServiceRegistryState.Missing;
+                }
+
+                var deleteFlag = key.GetValue(WellKnownConstants.RegistryValueNames.DeleteFlag);
+                return deleteFlag is int flag && flag == WellKnownConstants.RegistryValueNames.DeleteFlagMarkedValue
+                    ? ServiceRegistryState.MarkedForDeletion
+                    : ServiceRegistryState.Present;
+            }
+            catch (Exception ex)
+            {
+                _log.Warning("ResidueScan", "サービスレジストリ確認でエラー", $"{serviceName}: {ex.Message}");
+                return ServiceRegistryState.Unknown;
+            }
         }
 
         /// <summary>

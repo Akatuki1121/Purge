@@ -28,6 +28,12 @@
 
             /// <summary>タスクスケジューラのTaskCacheキー配下で、タスクのフルパスを保持する値名。</summary>
             public const string ScheduledTaskPath = "Path";
+
+            /// <summary>サービス登録キー配下で、削除予定(marked for deletion)かどうかを示す値名。</summary>
+            public const string DeleteFlag = "DeleteFlag";
+
+            /// <summary>DeleteFlag がこの値の場合、そのサービスは削除予定として扱う。</summary>
+            public const int DeleteFlagMarkedValue = 1;
         }
 
         public static class RegistryKeyPaths
@@ -40,6 +46,9 @@
                 @"Software\Microsoft\Windows\CurrentVersion\Run";
             public const string ScheduledTaskCacheSubKey =
                 @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks";
+            /// <summary>HKLM配下のサービス登録キーのルート。各サービスはこの配下にサービス名のキーを持つ。</summary>
+            public const string ServicesSubKey =
+                @"SYSTEM\CurrentControlSet\Services";
         }
 
         public static class ExternalTools
@@ -72,6 +81,19 @@
             public const string Explorer = "explorer.exe";
 
             public const string ExplorerSelectArgsFormat = "/select,\"{0}\"";
+        }
+
+        /// <summary>sc.exe が返す Windows のサービス関連エラーコード。</summary>
+        public static class ServiceErrorCodes
+        {
+            /// <summary>ERROR_ACCESS_DENIED。管理者権限が無い場合など。</summary>
+            public const int AccessDenied = 5;
+
+            /// <summary>ERROR_SERVICE_DOES_NOT_EXIST。対象のサービス登録が既に無い。</summary>
+            public const int DoesNotExist = 1060;
+
+            /// <summary>ERROR_SERVICE_MARKED_FOR_DELETE。削除予定で、削除自体は既に受理されている。</summary>
+            public const int MarkedForDelete = 1072;
         }
 
         public const string PathEnvironmentVariableName = "PATH";

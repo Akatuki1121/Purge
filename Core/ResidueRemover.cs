@@ -12,6 +12,12 @@ namespace Purge
         DryRun,
         Failed,
         NotSupported,
+
+        /// <summary>削除しようとした時点で対象が既に存在しなかった。目的は達成済みのため失敗には数えない。</summary>
+        AlreadyGone,
+
+        /// <summary>対象が削除予定で、削除自体は既に受理されていた。目的は達成済みのため失敗には数えない。</summary>
+        MarkedForDeletion,
     }
 
     /// <summary>
@@ -31,7 +37,15 @@ namespace Purge
         }
 
         public RemovalResult Remove(ResidueItem item, bool dryRun = true)
+            => Remove(item, dryRun, out _);
+
+        /// <summary>
+        /// 削除し、失敗した場合はその理由(エラーコードと短い説明)も返す。
+        /// 成功・既に無い・削除予定の場合は failureDetail は null。
+        /// </summary>
+        public RemovalResult Remove(ResidueItem item, bool dryRun, out string? failureDetail)
         {
+            failureDetail = null;
             _log.Info("ResidueRemove", $"削除対象: [{item.Category}] {item.Location}");
 
             if (dryRun)
@@ -42,12 +56,12 @@ namespace Purge
 
             return item.Category switch
             {
-                ResidueCategory.Registry => RemoveRegistryKey(item),
-                ResidueCategory.Service => RemoveService(item),
-                ResidueCategory.ScheduledTask => RemoveScheduledTask(item),
-                ResidueCategory.EnvironmentPath => RemovePathEntry(item),
-                ResidueCategory.Startup => RemoveStartupItem(item),
-                ResidueCategory.MftFile => RemoveMftFile(item),
+                ResidueCategory.Registry => RemoveRegistryKey(item, out failureDetail),
+                ResidueCategory.Service => RemoveService(item, out failureDetail),
+                ResidueCategory.ScheduledTask => RemoveScheduledTask(item, out failureDetail),
+                ResidueCategory.EnvironmentPath => RemovePathEntry(item, out failureDetail),
+                ResidueCategory.Startup => RemoveStartupItem(item, out failureDetail),
+                ResidueCategory.MftFile => RemoveMftFile(item, out failureDetail),
                 _ => RemovalResult.NotSupported,
             };
         }
@@ -68,12 +82,14 @@ namespace Purge
             return (root, parts[1]);
         }
 
-        private RemovalResult RemoveRegistryKey(ResidueItem item)
+        private RemovalResult RemoveRegistryKey(ResidueItem item, out string? failureDetail)
         {
+            failureDetail = null;
             var (root, subPath) = SplitRegistryPath(item.Location);
             if (root == null)
             {
                 _log.Error("ResidueRemove", "レジストリルートの解釈に失敗", item.Location);
+                failureDetail = "レジストリパスの解釈に失敗しました";
                 return RemovalResult.Failed;
             }
 
@@ -84,6 +100,7 @@ namespace Purge
                 if (lastSlash < 0)
                 {
                     _log.Error("ResidueRemove", "レジストリパスの分解に失敗", item.Location);
+                    failureDetail = "レジストリパスの分解に失敗しました";
                     return RemovalResult.Failed;
                 }
 
@@ -104,15 +121,36 @@ namespace Purge
             catch (Exception ex)
             {
                 _log.Error("ResidueRemove", "レジストリキー削除でエラー", $"{item.Location}: {ex.Message}");
+                failureDetail = ex.Message;
                 return RemovalResult.Failed;
             }
         }
 
         /// <summary>
         /// サービスの削除は sc.exe delete を呼ぶ(.NETに直接のサービス削除APIが無いため)。
+        /// 既に無い(1060)・削除予定(1072)は目的が達成済みのため失敗には数えず、
+        /// レジストリ/ファイル削除の「既に無い=成功」方針と揃える。
+        /// 判定は sc.exe 出力の文言ではなく、含まれる失敗コードの番号で行う。
         /// </summary>
-        private RemovalResult RemoveService(ResidueItem item)
+        private RemovalResult RemoveService(ResidueItem item, out string? failureDetail)
         {
+            failureDetail = null;
+
+            // スキャン時点で削除予定と分かっている物は、削除自体が既に受理されている。
+            if (item.IsMarkedForDeletion)
+            {
+                _log.Info("ResidueRemove", "削除予定のため削除済みとして扱う", item.Location);
+                return RemovalResult.MarkedForDeletion;
+            }
+
+            // 実行直前に実在を確認する。レジストリキーが無ければ sc.exe を呼ばずに完了扱いにする
+            // (スキャンから時間が経って消えている場合に「消せなかった」と見えるのを防ぐ)。
+            if (CheckServiceRegistryExists(item.Location) == false)
+            {
+                _log.Info("ResidueRemove", "サービス登録が既に無いため削除済みとして扱う", item.Location);
+                return RemovalResult.AlreadyGone;
+            }
+
             try
             {
                 var psi = new ProcessStartInfo
@@ -130,32 +168,70 @@ namespace Purge
                 if (process == null)
                 {
                     _log.Error("ResidueRemove", "sc.exeの起動に失敗", item.Location);
+                    failureDetail = "sc.exe を起動できませんでした";
                     return RemovalResult.Failed;
                 }
 
                 process.WaitForExit();
+                // 失敗理由は標準出力側に出るため、標準エラーと合わせて読む。
+                var output = process.StandardOutput.ReadToEnd() + process.StandardError.ReadToEnd();
+
                 if (process.ExitCode == WellKnownConstants.ProcessExitCodeSuccess)
                 {
                     _log.Info("ResidueRemove", "サービスを削除", item.Location);
                     return RemovalResult.Success;
                 }
 
-                var stderr = process.StandardError.ReadToEnd();
-                _log.Error("ResidueRemove", "サービス削除に失敗", $"{item.Location}: {stderr}");
-                return RemovalResult.Failed;
+                var failureCode = ServiceControlOutputParser.ExtractFailureCode(output);
+                var result = ServiceControlOutputParser.ClassifyFailureCode(failureCode);
+                if (result == RemovalResult.Failed)
+                {
+                    failureDetail = failureCode is { } code
+                        ? $"エラー {code}: {ServiceControlOutputParser.DescribeFailureCode(code)}"
+                        : ServiceControlOutputParser.DescribeFailureCode(null);
+                    _log.Error("ResidueRemove", "サービス削除に失敗",
+                        $"{item.Location}: コード={failureCode?.ToString() ?? "不明"}, 出力={output.Trim()}");
+                }
+                else
+                {
+                    _log.Info("ResidueRemove", "サービスは削除済みとして扱う",
+                        $"{item.Location}: コード={failureCode}, 判定={result}, 出力={output.Trim()}");
+                }
+                return result;
             }
             catch (Exception ex)
             {
                 _log.Error("ResidueRemove", "サービス削除でエラー", $"{item.Location}: {ex.Message}");
+                failureDetail = ex.Message;
                 return RemovalResult.Failed;
+            }
+        }
+
+        /// <summary>
+        /// サービスのレジストリキーが存在するかどうか。
+        /// 確認自体に失敗した場合は null を返し、sc.exe 側の結果で判定させる。
+        /// </summary>
+        private bool? CheckServiceRegistryExists(string serviceName)
+        {
+            try
+            {
+                using var key = Registry.LocalMachine.OpenSubKey(
+                    $@"{WellKnownConstants.RegistryKeyPaths.ServicesSubKey}\{serviceName}");
+                return key != null;
+            }
+            catch (Exception ex)
+            {
+                _log.Warning("ResidueRemove", "サービスレジストリ確認でエラー", $"{serviceName}: {ex.Message}");
+                return null;
             }
         }
 
         /// <summary>
         /// タスクスケジューラのタスク削除は schtasks.exe /Delete を呼ぶ。
         /// </summary>
-        private RemovalResult RemoveScheduledTask(ResidueItem item)
+        private RemovalResult RemoveScheduledTask(ResidueItem item, out string? failureDetail)
         {
+            failureDetail = null;
             try
             {
                 var psi = new ProcessStartInfo
@@ -173,6 +249,7 @@ namespace Purge
                 if (process == null)
                 {
                     _log.Error("ResidueRemove", "schtasks.exeの起動に失敗", item.Location);
+                    failureDetail = "schtasks.exe を起動できませんでした";
                     return RemovalResult.Failed;
                 }
 
@@ -185,11 +262,13 @@ namespace Purge
 
                 var stderr = process.StandardError.ReadToEnd();
                 _log.Error("ResidueRemove", "タスク削除に失敗", $"{item.Location}: {stderr}");
+                failureDetail = string.IsNullOrWhiteSpace(stderr) ? null : stderr.Trim();
                 return RemovalResult.Failed;
             }
             catch (Exception ex)
             {
                 _log.Error("ResidueRemove", "タスク削除でエラー", $"{item.Location}: {ex.Message}");
+                failureDetail = ex.Message;
                 return RemovalResult.Failed;
             }
         }
@@ -199,11 +278,13 @@ namespace Purge
         /// item.PathTarget で削除対象がユーザー/システムのどちらか判定する
         /// (Detailの文言に依存しない設計。PathTargetが無い場合は不整合として失敗扱いにする)。
         /// </summary>
-        private RemovalResult RemovePathEntry(ResidueItem item)
+        private RemovalResult RemovePathEntry(ResidueItem item, out string? failureDetail)
         {
+            failureDetail = null;
             if (item.PathTarget is not { } target)
             {
                 _log.Error("ResidueRemove", "PathTargetが未設定のため削除対象を特定できない", item.Location);
+                failureDetail = "削除対象のPATH変数を特定できませんでした";
                 return RemovalResult.Failed;
             }
 
@@ -225,6 +306,7 @@ namespace Purge
             catch (Exception ex)
             {
                 _log.Error("ResidueRemove", "PATH編集でエラー", $"{item.Location}: {ex.Message}");
+                failureDetail = ex.Message;
                 return RemovalResult.Failed;
             }
         }
@@ -232,8 +314,9 @@ namespace Purge
         /// <summary>
         /// スタートアップ項目の削除。レジストリRun値、またはスタートアップフォルダ内のファイルの2パターン。
         /// </summary>
-        private RemovalResult RemoveStartupItem(ResidueItem item)
+        private RemovalResult RemoveStartupItem(ResidueItem item, out string? failureDetail)
         {
+            failureDetail = null;
             try
             {
                 if (item.Location.StartsWith(RegistryPathPrefix, StringComparison.Ordinal))
@@ -241,6 +324,7 @@ namespace Purge
                     var (root, subPath) = SplitRegistryPath(item.Location);
                     if (root == null)
                     {
+                        failureDetail = "レジストリパスの解釈に失敗しました";
                         return RemovalResult.Failed;
                     }
 
@@ -267,16 +351,19 @@ namespace Purge
             catch (Exception ex)
             {
                 _log.Error("ResidueRemove", "スタートアップ項目削除でエラー", $"{item.Location}: {ex.Message}");
+                failureDetail = ex.Message;
                 return RemovalResult.Failed;
             }
         }
 
         /// <summary>
         /// MFT検索で見つかったファイル/フォルダの削除。
-        /// フォルダの場合は中身ごと削除(再帰)するため、ユーザー確認は呼び出し側で必須とする。
+        /// フォルダの場合は中身ごと削除(再帰)するため、呼び出し側で控え(バックアップ)を
+        /// 用意してから呼ぶこと。
         /// </summary>
-        private RemovalResult RemoveMftFile(ResidueItem item)
+        private RemovalResult RemoveMftFile(ResidueItem item, out string? failureDetail)
         {
+            failureDetail = null;
             try
             {
                 if (Directory.Exists(item.Location))
@@ -299,6 +386,7 @@ namespace Purge
             catch (Exception ex)
             {
                 _log.Error("ResidueRemove", "ファイル/フォルダ削除でエラー", $"{item.Location}: {ex.Message}");
+                failureDetail = ex.Message;
                 return RemovalResult.Failed;
             }
         }
