@@ -535,7 +535,8 @@ public partial class MainWindow : FluentWindow
                 return;
             }
 
-            var residueWindow = new ResidueWindow(appName, results, _log)
+            var residueWindow = new ResidueWindow(appName, results, _log,
+                () => _scanner.ScanAll(appName, includeMftSearch: false, packageFamilyName: packageFamilyName))
             {
                 Owner = this,
             };
@@ -838,6 +839,14 @@ public partial class MainWindow : FluentWindow
     private void ReportBugMenuItem_Click(object sender, RoutedEventArgs e)
     {
         new BugReportWindow(_log)
+        {
+            Owner = this,
+        }.ShowDialog();
+    }
+
+    private void TutorialMenuItem_Click(object sender, RoutedEventArgs e)
+    {
+        new TutorialWindow
         {
             Owner = this,
         }.ShowDialog();
