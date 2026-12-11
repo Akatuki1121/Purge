@@ -98,6 +98,7 @@
                     </Menu>
                     <Menu Background="Transparent" Padding="4,0" VerticalAlignment="Center">
                         <MenuItem Header="{loc:Loc Menu_More}">
+                            <MenuItem Header="{loc:Loc Menu_Tutorial}" Click="TutorialMenuItem_Click"/>
                             <MenuItem Header="{loc:Loc Menu_Restore}" Click="RestoreBackupMenuItem_Click"/>
                             <MenuItem Header="{loc:Loc Title_About}" Click="AboutMenuItem_Click"/>
                             <Separator/>

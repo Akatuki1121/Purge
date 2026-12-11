@@ -186,6 +186,37 @@ public class ResidueRemoverTests
     }
 
     [Fact]
+    public void 存在しないサービスの削除は失敗にならず既に無い扱いになる()
+    {
+        // テスト専用の一意な名前で、実在しないサービスを指す。レジストリキーも無いため、
+        // sc.exeを呼ばずに「既に無い」として完了扱いになることを確認する。
+        var item = new ResidueItem
+        {
+            Category = ResidueCategory.Service,
+            Location = $"PurgeTestService{Guid.NewGuid():N}",
+        };
+
+        var result = CreateRemover().Remove(item, dryRun: false);
+
+        Assert.Equal(RemovalResult.AlreadyGone, result);
+    }
+
+    [Fact]
+    public void 削除予定として検出されたサービスの削除は削除予定扱いになる()
+    {
+        var item = new ResidueItem
+        {
+            Category = ResidueCategory.Service,
+            Location = $"PurgeTestService{Guid.NewGuid():N}",
+            IsMarkedForDeletion = true,
+        };
+
+        var result = CreateRemover().Remove(item, dryRun: false);
+
+        Assert.Equal(RemovalResult.MarkedForDeletion, result);
+    }
+
+    [Fact]
     public void PathTarget未設定のPATH削除は失敗になる()
     {
         var item = new ResidueItem

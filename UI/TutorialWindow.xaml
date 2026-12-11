@@ -1,0 +1,29 @@
+<ui:FluentWindow x:Class="Purge.UI.TutorialWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        xmlns:loc="clr-namespace:Purge.UI.Localization"
+        mc:Ignorable="d"
+        Title="{loc:Loc Menu_Tutorial}" Height="520" Width="640" MinWidth="480" MinHeight="360"
+        Icon="app.ico"
+        ExtendsContentIntoTitleBar="True" WindowStartupLocation="CenterOwner">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Title="{loc:Loc Menu_Tutorial}" Margin="{StaticResource TitleBarResizeGapMargin}"/>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="14,10,14,10">
+            <TextBlock Text="{loc:Loc Tutorial_Body}" TextWrapping="Wrap" FontSize="13" LineHeight="22"/>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="14,0,14,14">
+            <ui:Button Content="{loc:Loc Common_Close}" Appearance="Primary" Click="CloseButton_Click"/>
+        </StackPanel>
+    </Grid>
+</ui:FluentWindow>

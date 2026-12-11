@@ -121,6 +121,46 @@ public class ResidueScannerTests
     }
 
     [Fact]
+    public void 削除予定として検出された項目は選択対象外になりおすすめにもならない()
+    {
+        var item = new ResidueItem
+        {
+            Category = ResidueCategory.Service,
+            Location = "SomeService",
+            IsMarkedForDeletion = true,
+        };
+
+        Assert.False(item.IsSelectable);
+        Assert.False(item.IsRecommended);
+    }
+
+    [Fact]
+    public void 削除予定でない中確度の項目はおすすめとして選択済みにできる()
+    {
+        var item = new ResidueItem
+        {
+            Category = ResidueCategory.Registry,
+            Location = @"HKEY_CURRENT_USER\Software\SomeApp",
+        };
+
+        Assert.True(item.IsSelectable);
+        Assert.True(item.IsRecommended);
+    }
+
+    [Fact]
+    public void 低確度の項目は選択できるがおすすめにはならない()
+    {
+        var item = new ResidueItem
+        {
+            Category = ResidueCategory.Service,
+            Location = "SomeService",
+        };
+
+        Assert.True(item.IsSelectable);
+        Assert.False(item.IsRecommended);
+    }
+
+    [Fact]
     public void キャンセル要求でスキャンが中断される()
     {
         using var cts = new CancellationTokenSource();
