@@ -134,6 +134,10 @@ public partial class MainWindow : FluentWindow
         HorizontalScrollSupport.AttachToWindow(this);
         HorizontalScrollSupport.AttachShiftWheel(AppListView);
 
+        // 安全モードの初期状態は、前回ユーザーが切り替えた状態(バージョン更新後も引き継がれる)を復元する。
+        // 保存が無い初回はオン。代入で Checked/Unchecked が発火し、バッジ表示の更新まで行われる。
+        DryRunToggle.IsChecked = SafeModeSettingsStore.Load();
+
         LoadApps();
     }
 
@@ -154,6 +158,9 @@ public partial class MainWindow : FluentWindow
         }
 
         bool dryRun = DryRunToggle.IsChecked == true;
+
+        // 切り替えた状態は設定へ保存し、次回起動時・バージョン更新後も同じ状態で始める。
+        SafeModeSettingsStore.Save(dryRun);
 
         if (dryRun)
         {

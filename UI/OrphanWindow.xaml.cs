@@ -37,6 +37,9 @@ namespace Purge.UI
                 candidates.Select(c => new SelectableOrphanCandidate(c)));
             OrphanListView.ItemsSource = _items;
 
+            // 安全モードの初期状態は、メイン画面と揃えて保存済みの状態(初回はオン)を復元する。
+            DryRunToggle.IsChecked = SafeModeSettingsStore.Load();
+
             // 列幅をウィンドウ幅に追従させ、横ホイールでの横スクロールも有効化する。
             // 列順: フォルダ名/場所/サイズ/ファイル数/最終更新/フルパス。
             GridViewColumnSizer.AttachAutoSize(OrphanListView,
@@ -58,6 +61,9 @@ namespace Purge.UI
             }
 
             bool dryRun = DryRunToggle.IsChecked == true;
+
+            // メイン画面のトグルと状態を共有するため、切り替えは同じ設定へ保存する。
+            SafeModeSettingsStore.Save(dryRun);
 
             if (dryRun)
             {
