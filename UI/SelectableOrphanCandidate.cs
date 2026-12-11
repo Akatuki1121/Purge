@@ -1,5 +1,6 @@
 ﻿using System;
 using System.ComponentModel;
+using Purge.Localization;
 
 namespace Purge.UI
 {
@@ -10,6 +11,8 @@ namespace Purge.UI
     public sealed class SelectableOrphanCandidate : INotifyPropertyChanged
     {
         private bool _isSelected;
+        private string? _failureReason;
+        private RemovalResult? _lastResult;
 
         public OrphanCandidate Candidate { get; }
 
@@ -85,9 +88,88 @@ namespace Purge.UI
         public bool LooksRecentlyUsed =>
             Candidate.LastModified is DateTime lastModified && (DateTime.Now - lastModified).TotalDays < 7;
 
+        /// <summary>
+        /// 最初から選択済みにしてよい候補かどうか。最終更新が1週間以上前で
+        /// 「最近使われた可能性」が無い物だけをおすすめにする。最終更新が分からない物は
+        /// 使われていないことを確かめられないため、おすすめには含めない。
+        /// </summary>
+        public bool IsRecommended =>
+            Candidate.LastModified is DateTime lastModified && (DateTime.Now - lastModified).TotalDays >= 7;
+
+        /// <summary>区分の並び順(おすすめ→要確認)。</summary>
+        public int GroupOrder => IsRecommended ? 0 : 1;
+
+        /// <summary>区分の見出し文言。</summary>
+        public string GroupText => IsRecommended
+            ? Loc.T("Orphan_GroupRecommended")
+            : Loc.T("Orphan_GroupCaution");
+
+        /// <summary>削除に失敗した理由(エラーメッセージ)。再スキャン後も同じ項目へ引き継ぐ。</summary>
+        public string? FailureReason
+        {
+            get => _failureReason;
+            set
+            {
+                _failureReason = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(FailureReason)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ReasonText)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ResultText)));
+            }
+        }
+
+        /// <summary>この項目に対する直近の削除結果。CSV出力の結果列で使う。</summary>
+        public RemovalResult? LastResult
+        {
+            get => _lastResult;
+            set
+            {
+                _lastResult = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(LastResult)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ResultText)));
+            }
+        }
+
+        /// <summary>
+        /// 一覧の理由欄に出す文言。失敗した項目は失敗理由を優先し、
+        /// 要確認は要確認である理由を、おすすめはおすすめである理由を出す。
+        /// </summary>
+        public string ReasonText
+        {
+            get
+            {
+                if (!string.IsNullOrWhiteSpace(FailureReason))
+                {
+                    return FailureReason;
+                }
+
+                if (IsRecommended)
+                {
+                    return Loc.T("Orphan_ReasonRecommended");
+                }
+
+                return Candidate.LastModified == null
+                    ? Loc.T("Orphan_CautionReasonUnknown")
+                    : Loc.T("Orphan_CautionReasonRecent");
+            }
+        }
+
+        /// <summary>CSV出力の結果列に出す文言。未実施の項目は空。</summary>
+        public string ResultText => LastResult switch
+        {
+            RemovalResult.Success => Loc.T("Result_Success"),
+            RemovalResult.AlreadyGone => Loc.T("Result_AlreadyGone"),
+            RemovalResult.DryRun => Loc.T("Result_DryRun"),
+            RemovalResult.Failed => string.IsNullOrWhiteSpace(FailureReason)
+                ? Loc.T("Result_Failed")
+                : $"{Loc.T("Result_Failed")}: {FailureReason}",
+            _ => "",
+        };
+
         public SelectableOrphanCandidate(OrphanCandidate candidate)
         {
             Candidate = candidate;
+            // おすすめは最初から選択済みにする(利用者は外すだけに寄せる)。
+            _isSelected = IsRecommended;
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

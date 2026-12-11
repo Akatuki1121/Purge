@@ -8,7 +8,8 @@
         mc:Ignorable="d"
         Title="{loc:Loc Win_Orphan}" Height="660" Width="960" MinWidth="620" MinHeight="420"
         Icon="app.ico"
-        ExtendsContentIntoTitleBar="True">
+        ExtendsContentIntoTitleBar="True"
+        PreviewKeyDown="Window_PreviewKeyDown">
     <Window.Resources>
         <!-- WPF-UIのAppearance="Danger"は背景赤に対し既定の文字色のコントラストが弱いため、白文字を明示する -->
         <Style x:Key="DangerButtonReadable" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
@@ -18,6 +19,7 @@
     </Window.Resources>
     <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -30,63 +32,97 @@
                     Title="{loc:Loc Orphan_InfoTitle}"
                     Message="{loc:Loc Orphan_InfoMessage}"/>
 
-        <ui:Card Grid.Row="2" Margin="14,0,14,10" Padding="0">
-            <ListView x:Name="OrphanListView" SelectionMode="Extended" BorderThickness="0" Background="Transparent"
-                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                      ScrollViewer.CanContentScroll="True"
-                      ScrollViewer.HorizontalScrollBarVisibility="Auto">
-                <ListView.View>
-                    <GridView>
-                        <GridViewColumn Header="{loc:Loc Col_FolderName}" Width="180" DisplayMemberBinding="{Binding FolderName}"/>
-                        <GridViewColumn Header="{loc:Loc Col_Location}" Width="180" DisplayMemberBinding="{Binding LocationDescription}"/>
-                        <GridViewColumn Header="{loc:Loc Col_Size}" Width="80" DisplayMemberBinding="{Binding SizeDisplay}"/>
-                        <GridViewColumn Header="{loc:Loc Col_FileCount}" Width="80" DisplayMemberBinding="{Binding FileCountDisplay}"/>
-                        <GridViewColumn Width="200">
-                            <GridViewColumn.Header>
-                                <TextBlock Text="{loc:Loc Col_LastModified}"/>
-                            </GridViewColumn.Header>
-                            <GridViewColumn.CellTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding LastModifiedDisplay}">
-                                        <TextBlock.Style>
-                                            <Style TargetType="TextBlock">
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding LooksRecentlyUsed}" Value="True">
-                                                        <Setter Property="Foreground" Value="#B45309"/>
-                                                        <Setter Property="FontWeight" Value="Bold"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </TextBlock.Style>
-                                    </TextBlock>
-                                </DataTemplate>
-                            </GridViewColumn.CellTemplate>
-                        </GridViewColumn>
-                        <GridViewColumn Header="{loc:Loc Col_FullPath}" Width="260" DisplayMemberBinding="{Binding FullPath}"/>
-                    </GridView>
-                </ListView.View>
-            </ListView>
-        </ui:Card>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="14,0,14,8">
+            <TextBlock x:Name="TitleText" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+            <TextBlock Text="{loc:Loc Orphan_Hint}" FontSize="11" Foreground="Gray"
+                       Margin="12,0,0,0" VerticalAlignment="Center"/>
+            <ui:Button x:Name="SelectAllButton" Content="{loc:Loc Btn_SelectAll}" Margin="16,0,0,0" Click="SelectAllButton_Click"/>
+            <ui:Button x:Name="DeselectAllButton" Content="{loc:Loc Btn_DeselectAll}" Margin="8,0,0,0" Click="DeselectAllButton_Click"/>
+            <ui:Button x:Name="RescanButton" Content="{loc:Loc Btn_Rescan}" Margin="8,0,0,0" Click="RescanButton_Click"/>
+        </StackPanel>
 
-        <ui:Card Grid.Row="3" Margin="14,0,14,14" Padding="14,10">
-            <WrapPanel Orientation="Horizontal">
-                <ui:ToggleSwitch x:Name="DryRunToggle" OnContent="{loc:Loc Safe_On}" OffContent="{loc:Loc Safe_Off}" IsChecked="True"
-                                  VerticalAlignment="Center" Checked="DryRunToggle_Changed" Unchecked="DryRunToggle_Changed"
-                                  ToolTip="{loc:Loc Safe_Tooltip}"/>
-                <Border x:Name="DryRunStatusBadge" Margin="10,0,0,0" Padding="8,3" CornerRadius="4"
-                        Background="#E6F4EA" VerticalAlignment="Center">
-                    <TextBlock x:Name="DryRunStatusText" Text="{loc:Loc Badge_Safe}"
-                               FontSize="11" FontWeight="Bold" Foreground="#1E7B34"/>
-                </Border>
-                <ui:Button x:Name="OpenFolderButton" Content="{loc:Loc Btn_OpenInExplorer}"
-                           Icon="{ui:SymbolIcon FolderOpen24}" Margin="16,0,0,0" Click="OpenFolderButton_Click"/>
-                <ui:Button x:Name="ExcludeButton" Content="{loc:Loc Btn_ExcludeForever}"
-                           Icon="{ui:SymbolIcon EyeOff24}" Margin="8,0,0,0" Click="ExcludeButton_Click"/>
-                <ui:Button x:Name="DeleteButton" Content="{loc:Loc Btn_DeleteSelected}" Style="{StaticResource DangerButtonReadable}"
-                           Icon="{ui:SymbolIcon Delete24}" Margin="8,0,0,0" Click="DeleteButton_Click"/>
-                <ui:Button x:Name="ExportButton" Content="{loc:Loc Btn_ExportPro}" Icon="{ui:SymbolIcon ArrowDownload24}"
-                           Margin="8,0,0,0" Click="ExportButton_Click"/>
-            </WrapPanel>
+        <Grid Grid.Row="3">
+            <ui:Card Margin="14,0,14,10" Padding="0">
+                <ListView x:Name="OrphanListView" SelectionMode="Extended" BorderThickness="0" Background="Transparent"
+                          VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                          VirtualizingPanel.IsVirtualizingWhenGrouping="True"
+                          ScrollViewer.CanContentScroll="True"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem" BasedOn="{StaticResource {x:Type ListViewItem}}">
+                            <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="13" Margin="6,10,0,4"/>
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </ListView.GroupStyle>
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="{loc:Loc Col_FolderName}" Width="180" DisplayMemberBinding="{Binding FolderName}"/>
+                            <GridViewColumn Header="{loc:Loc Col_Location}" Width="180" DisplayMemberBinding="{Binding LocationDescription}"/>
+                            <GridViewColumn Header="{loc:Loc Col_Size}" Width="80" DisplayMemberBinding="{Binding SizeDisplay}"/>
+                            <GridViewColumn Header="{loc:Loc Col_FileCount}" Width="80" DisplayMemberBinding="{Binding FileCountDisplay}"/>
+                            <GridViewColumn Width="200">
+                                <GridViewColumn.Header>
+                                    <TextBlock Text="{loc:Loc Col_LastModified}"/>
+                                </GridViewColumn.Header>
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding LastModifiedDisplay}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding LooksRecentlyUsed}" Value="True">
+                                                            <Setter Property="Foreground" Value="#B45309"/>
+                                                            <Setter Property="FontWeight" Value="Bold"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="{loc:Loc Col_FullPath}" Width="260" DisplayMemberBinding="{Binding FullPath}"/>
+                            <GridViewColumn Header="{loc:Loc Col_Reason}" Width="300" DisplayMemberBinding="{Binding ReasonText}"/>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </ui:Card>
+            <TextBlock x:Name="EmptyText" Text="{loc:Loc Orphan_Empty}" FontSize="15" FontWeight="Bold"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+        </Grid>
+
+        <ui:Card Grid.Row="4" Margin="14,0,14,14" Padding="14,10">
+            <StackPanel>
+                <TextBlock x:Name="ResultText" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="Collapsed"/>
+                <WrapPanel Orientation="Horizontal">
+                    <ui:ToggleSwitch x:Name="DryRunToggle" OnContent="{loc:Loc Safe_On}" OffContent="{loc:Loc Safe_Off}" IsChecked="True"
+                                      VerticalAlignment="Center" Checked="DryRunToggle_Changed" Unchecked="DryRunToggle_Changed"
+                                      ToolTip="{loc:Loc Safe_Tooltip}"/>
+                    <Border x:Name="DryRunStatusBadge" Margin="10,0,0,0" Padding="8,3" CornerRadius="4"
+                            Background="#E6F4EA" VerticalAlignment="Center">
+                        <TextBlock x:Name="DryRunStatusText" Text="{loc:Loc Badge_Safe}"
+                                   FontSize="11" FontWeight="Bold" Foreground="#1E7B34"/>
+                    </Border>
+                    <ui:Button x:Name="OpenFolderButton" Content="{loc:Loc Btn_OpenInExplorer}"
+                               Icon="{ui:SymbolIcon FolderOpen24}" Margin="16,0,0,0" Click="OpenFolderButton_Click"/>
+                    <ui:Button x:Name="ExcludeButton" Content="{loc:Loc Btn_ExcludeForever}"
+                               Icon="{ui:SymbolIcon EyeOff24}" Margin="8,0,0,0" Click="ExcludeButton_Click"/>
+                    <ui:Button x:Name="DeleteButton" Content="{loc:Loc Btn_DeleteSelected}" Style="{StaticResource DangerButtonReadable}"
+                               Icon="{ui:SymbolIcon Delete24}" Margin="8,0,0,0" Click="DeleteButton_Click"/>
+                    <ui:Button x:Name="UndoButton" Content="{loc:Loc Btn_UndoDelete}" Icon="{ui:SymbolIcon ArrowUndo24}"
+                               Margin="8,0,0,0" Visibility="Collapsed" Click="UndoButton_Click"/>
+                    <ui:Button x:Name="ExportButton" Content="{loc:Loc Btn_ExportPro}" Icon="{ui:SymbolIcon ArrowDownload24}"
+                               Margin="8,0,0,0" Click="ExportButton_Click"/>
+                </WrapPanel>
+            </StackPanel>
         </ui:Card>
     </Grid>
 </ui:FluentWindow>

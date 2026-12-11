@@ -610,7 +610,8 @@ public partial class MainWindow : FluentWindow
 
             ScanStatusText.Text = Loc.F("Scan_SearchDone", orphans.Count);
 
-            var orphanWindow = new OrphanWindow(orphans, _log, _orphanExclusions)
+            var orphanWindow = new OrphanWindow(orphans, _log, _orphanExclusions,
+                () => _orphanDetector.DetectOrphans("C", _inventory.GetInstalledApps(), includeExecutableMetadataCheck: true))
             {
                 Owner = this,
             };
