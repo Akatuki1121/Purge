@@ -244,10 +244,12 @@ public partial class MainWindow : FluentWindow
     }
 
     /// <summary>
-    /// アプリ一覧の読み込みを2段階に分ける。
+    /// アプリ一覧の読み込みを表示の段で分ける。
     /// 1段目: レジストリ読み取り(112件規模で数百ms〜要することがある)をバックグラウンドスレッドで行い、
-    /// UIスレッドを一切ブロックしないようにする。
-    /// 2段目: アイコン抽出・発行元補完(いずれも1件あたり数十ms、100件超だと合計で数秒規模)も
+    /// UIスレッドを一切ブロックせず、Win32アプリ分を先に表示する。
+    /// 2段目: MSIX/AppX分は PowerShell の起動を伴い数秒規模になり得るため、完了を待たず、
+    /// 取得でき次第レジストリ分へマージする(重複する名前は除く)。
+    /// アイコン抽出・発行元補完(いずれも1件あたり数十ms、100件超だと合計で数秒規模)も
     /// バックグラウンドで行い、完了したものから順にUIへ反映する。
     /// これによりウィンドウ表示(UAC承認直後)からアプリ一覧が見えるまでの体感待ち時間を最小化する。
     /// </summary>
@@ -257,8 +259,9 @@ public partial class MainWindow : FluentWindow
         EmptyStateText.Text = Loc.T("Empty_Loading");
         EmptyStatePanel.Visibility = Visibility.Visible;
 
-        var apps = await Task.Run(() => _inventory.GetInstalledApps());
-        var items = apps.Select(a => new AppListItem(a)).ToList();
+        var registryApps = await Task.Run(() => _inventory.GetRegistryInstalledApps());
+        var items = new System.Collections.ObjectModel.ObservableCollection<AppListItem>(
+            registryApps.Select(a => new AppListItem(a)));
         _totalAppCount = items.Count;
         _appView = CollectionViewSource.GetDefaultView(items);
         _appView.Filter = FilterApp;
@@ -271,7 +274,39 @@ public partial class MainWindow : FluentWindow
         // サイズ計測はアイコン・発行元の補完と並行して進める。
         StartInstallSizeScan(items);
 
-        await Task.Run(() =>
+        // アイコン・発行元の補完は裏で進め、Store分の取得と並行させる。
+        var resolveTask = ResolveIconsAndPublishers(items.ToList());
+
+        var knownNames = new HashSet<string>(
+            items.Select(i => i.DisplayName), StringComparer.OrdinalIgnoreCase);
+        var storeApps = await Task.Run(() => _inventory.GetStoreInstalledApps(knownNames));
+        if (storeApps.Count > 0)
+        {
+            var storeItems = storeApps.Select(a => new AppListItem(a)).ToList();
+            foreach (var storeItem in storeItems)
+            {
+                items.Add(storeItem);
+            }
+
+            _totalAppCount = items.Count;
+            UpdateAppCount();
+            UpdateEmptyState();
+
+            // マージ分もサイズ計測とアイコン・発行元の補完の対象にする。
+            StartInstallSizeScan(storeItems);
+            await ResolveIconsAndPublishers(storeItems);
+        }
+
+        await resolveTask;
+    }
+
+    /// <summary>
+    /// アイコン抽出と発行元補完をバックグラウンドで全件分行う。
+    /// 完了したものから順に各項目がUIへ反映する。
+    /// </summary>
+    private static Task ResolveIconsAndPublishers(IReadOnlyList<AppListItem> items)
+    {
+        return Task.Run(() =>
         {
             foreach (var item in items)
             {

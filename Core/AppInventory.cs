@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Win32;
 
 namespace Purge
@@ -59,6 +60,22 @@ namespace Purge
         public List<InstalledApp> GetInstalledApps()
         {
             _log.Info("AppList", "インストール済みアプリ一覧を取得開始");
+            var apps = GetRegistryInstalledApps();
+            var seenNames = new HashSet<string>(
+                apps.Select(a => a.DisplayName), StringComparer.OrdinalIgnoreCase);
+            apps.AddRange(GetStoreInstalledApps(seenNames));
+
+            _log.Info("AppList", $"アプリ一覧取得完了", $"{apps.Count}件検出");
+            return apps;
+        }
+
+        /// <summary>
+        /// レジストリのUninstallキー分だけを取得する。
+        /// MSIX/AppX の列挙は PowerShell の起動を伴い数秒規模になり得るため、
+        /// 呼び出し側が Win32 アプリを先に表示できるよう取得を分けている。
+        /// </summary>
+        public List<InstalledApp> GetRegistryInstalledApps()
+        {
             var apps = new List<InstalledApp>();
             var seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -67,15 +84,26 @@ namespace Purge
                 ScanUninstallKey(hive, subKey, apps, seenNames);
             }
 
-            // MSIX/AppX は通常の Uninstall レジストリキーを持たないため、別経路で列挙する。
-            // Store 側の取得に失敗しても従来の Win32 アプリ一覧は維持する。
+            _log.Info("AppList", "レジストリ分のアプリ一覧取得完了", $"{apps.Count}件検出");
+            return apps;
+        }
+
+        /// <summary>
+        /// MSIX/AppX 分を取得する。通常の Uninstall レジストリキーを持たないため別経路で列挙する。
+        /// seenNames に既にある名前(レジストリ分など)は重複として除き、取得した名前は seenNames へ追加する。
+        /// Store 側の取得に失敗しても例外にはならず、空の一覧が返る(呼び出し側の一覧は維持される)。
+        /// </summary>
+        public List<InstalledApp> GetStoreInstalledApps(HashSet<string>? seenNames = null)
+        {
+            seenNames ??= new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var apps = new List<InstalledApp>();
+
             foreach (var app in new AppxPackageInventory(_log).GetInstalledApps())
             {
                 if (seenNames.Add(app.DisplayName))
                     apps.Add(app);
             }
 
-            _log.Info("AppList", $"アプリ一覧取得完了", $"{apps.Count}件検出");
             return apps;
         }
 
