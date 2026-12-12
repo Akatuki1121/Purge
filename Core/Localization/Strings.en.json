@@ -13,6 +13,8 @@
   "Common_Unknown": "Unknown",
   "Common_ReportOnGitHub": "Report on GitHub",
   "Safe_Tooltip": "While this is on, nothing is actually deleted when you click a button. You can safely preview what would be removed.",
+  "Safe_On": "On",
+  "Safe_Off": "Off",
   "Badge_Safe": "✓ Safe mode: nothing is deleted",
   "Badge_Live": "⚠ Live mode: items will really be deleted",
   "Msg_CheckDone": "Check complete: {0} checked (Safe mode is on, so nothing was deleted)",

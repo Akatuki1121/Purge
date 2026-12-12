@@ -13,6 +13,8 @@
   "Common_Unknown": "不明",
   "Common_ReportOnGitHub": "GitHubで報告",
   "Safe_Tooltip": "オンの間はボタンを押しても実際には何も削除されません。何が削除されるか安心して確認できます",
+  "Safe_On": "オン",
+  "Safe_Off": "オフ",
   "Badge_Safe": "✓ 安全モード: 削除しない",
   "Badge_Live": "⚠ 実行モード: 実際に削除します",
   "Msg_CheckDone": "確認完了: {0}件(安全モードのため実際の削除は行っていません)",
