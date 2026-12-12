@@ -5,6 +5,8 @@
     <PackageReference Include="WPF-UI" Version="4.3.0" />
     <None Include="..\THIRD_PARTY_LICENSES.md" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="..\CHANGELOG.md" LogicalName="Purge.UI.CHANGELOG.md" />
+    <!-- 使い方画面の説明画像。XAMLからは Assets/Tutorial/xxx.png の相対パスで参照する。 -->
+    <Resource Include="Assets\Tutorial\*.png" />
   </ItemGroup>
 
   <PropertyGroup>
