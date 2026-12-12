@@ -46,7 +46,10 @@
                           ScrollViewer.CanContentScroll="True"
                           ScrollViewer.HorizontalScrollBarVisibility="Auto">
                     <ListView.ItemContainerStyle>
-                        <Style TargetType="ListViewItem" BasedOn="{StaticResource {x:Type ListViewItem}}">
+                        <!-- BasedOn="{StaticResource {x:Type ListViewItem}}" は付けないこと。
+                             標準のListViewItemの暗黙スタイルはマージ済み辞書に無く、StaticResourceが
+                             解決できずXamlParseExceptionでウィンドウが開けなくなる(MainWindowと同じ形)。 -->
+                        <Style TargetType="ListViewItem">
                             <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
                             <Setter Property="IsEnabled" Value="{Binding IsSelectable}"/>
                         </Style>
