@@ -4,8 +4,9 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        xmlns:loc="clr-namespace:Purge.UI.Localization"
         mc:Ignorable="d"
-        Title="不具合を報告" Height="650" Width="760"
+        Title="{loc:Loc Win_BugReport}" Height="650" Width="760"
         ExtendsContentIntoTitleBar="True" WindowStartupLocation="CenterOwner">
     <Grid>
         <Grid.RowDefinitions>
@@ -14,40 +15,40 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="不具合を報告" Margin="{StaticResource TitleBarResizeGapMargin}"/>
+        <ui:TitleBar Grid.Row="0" Title="{loc:Loc Win_BugReport}" Margin="{StaticResource TitleBarResizeGapMargin}"/>
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="14,10,14,10">
                 <ui:InfoBar IsOpen="True" IsClosable="False" Severity="Informational"
-                            Title="GitHub Issueとして報告"
-                            Message="入力内容に環境情報と直近の操作ログを添えて、GitHubのIssue作成ページを開きます。投稿前に内容を確認できます。"/>
+                            Title="{loc:Loc Bug_InfoTitle}"
+                            Message="{loc:Loc Bug_InfoMessage}"/>
 
-                <TextBlock Text="種別" FontWeight="Bold" Margin="0,14,0,4"/>
+                <TextBlock Text="{loc:Loc Bug_TypeLabel}" FontWeight="Bold" Margin="0,14,0,4"/>
                 <ComboBox x:Name="ReportTypeComboBox" SelectedIndex="0" Width="180" HorizontalAlignment="Left">
-                    <ComboBoxItem Content="不具合"/>
-                    <ComboBoxItem Content="機能要望"/>
+                    <ComboBoxItem Content="{loc:Loc Bug_TypeBug}"/>
+                    <ComboBoxItem Content="{loc:Loc Bug_TypeFeature}"/>
                 </ComboBox>
 
-                <TextBlock Text="概要" FontWeight="Bold" Margin="0,14,0,4"/>
-                <TextBox x:Name="SummaryText" MinHeight="32" ToolTip="何が起きたかを短く入力してください"/>
+                <TextBlock Text="{loc:Loc Bug_SummaryLabel}" FontWeight="Bold" Margin="0,14,0,4"/>
+                <TextBox x:Name="SummaryText" MinHeight="32" ToolTip="{loc:Loc Bug_SummaryTip}"/>
 
-                <TextBlock Text="再現手順" FontWeight="Bold" Margin="0,12,0,4"/>
+                <TextBlock Text="{loc:Loc Bug_StepsLabel}" FontWeight="Bold" Margin="0,12,0,4"/>
                 <TextBox x:Name="StepsText" MinHeight="70" AcceptsReturn="True" TextWrapping="Wrap"
-                         VerticalScrollBarVisibility="Auto" ToolTip="不具合が起きるまでの操作を入力してください"/>
+                         VerticalScrollBarVisibility="Auto" ToolTip="{loc:Loc Bug_StepsTip}"/>
 
-                <TextBlock Text="期待する動作" FontWeight="Bold" Margin="0,12,0,4"/>
+                <TextBlock Text="{loc:Loc Bug_ExpectedLabel}" FontWeight="Bold" Margin="0,12,0,4"/>
                 <TextBox x:Name="ExpectedText" MinHeight="55" AcceptsReturn="True" TextWrapping="Wrap"
                          VerticalScrollBarVisibility="Auto"/>
 
-                <TextBlock Text="実際の動作・エラーメッセージ" FontWeight="Bold" Margin="0,12,0,4"/>
+                <TextBlock Text="{loc:Loc Bug_ActualLabel}" FontWeight="Bold" Margin="0,12,0,4"/>
                 <TextBox x:Name="ActualText" MinHeight="75" AcceptsReturn="True" TextWrapping="Wrap"
                          VerticalScrollBarVisibility="Auto"/>
 
-                <CheckBox x:Name="IncludeLogCheckBox" Content="直近の操作ログをIssueに含める" IsChecked="True" Margin="0,14,0,0"/>
+                <CheckBox x:Name="IncludeLogCheckBox" Content="{loc:Loc Bug_IncludeLog}" IsChecked="True" Margin="0,14,0,0"/>
 
-                <TextBlock Text="スクリーンショット(任意)" FontWeight="Bold" Margin="0,14,0,4"/>
+                <TextBlock Text="{loc:Loc Bug_ScreenshotLabel}" FontWeight="Bold" Margin="0,14,0,4"/>
                 <StackPanel Orientation="Horizontal">
-                    <ui:Button x:Name="AttachScreenshotButton" Content="画像を選択してクリップボードにコピー"
+                    <ui:Button x:Name="AttachScreenshotButton" Content="{loc:Loc Bug_AttachButton}"
                                Icon="{ui:SymbolIcon Image24}" Click="AttachScreenshotButton_Click"/>
                     <TextBlock x:Name="AttachedFileText" VerticalAlignment="Center" Margin="10,0,0,0"
                                Foreground="Gray" Text=""/>
@@ -56,9 +57,9 @@
         </ScrollViewer>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="14,0,14,14">
-            <ui:Button Content="GitHubで報告" Icon="{ui:SymbolIcon Bug24}" Appearance="Primary"
+            <ui:Button Content="{loc:Loc Common_ReportOnGitHub}" Icon="{ui:SymbolIcon Bug24}" Appearance="Primary"
                        Click="ReportButton_Click"/>
-            <ui:Button Content="閉じる" Margin="8,0,0,0" Click="CloseButton_Click"/>
+            <ui:Button Content="{loc:Loc Common_Close}" Margin="8,0,0,0" Click="CloseButton_Click"/>
         </StackPanel>
     </Grid>
 </ui:FluentWindow>

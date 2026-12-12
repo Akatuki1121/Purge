@@ -4,8 +4,9 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        xmlns:loc="clr-namespace:Purge.UI.Localization"
         mc:Ignorable="d"
-        Title="エラーが発生しました" Height="520" Width="700"
+        Title="{loc:Loc Win_Crash}" Height="520" Width="700"
         ExtendsContentIntoTitleBar="True" WindowStartupLocation="CenterScreen">
     <Grid>
         <Grid.RowDefinitions>
@@ -15,11 +16,11 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="エラーが発生しました" Margin="{StaticResource TitleBarResizeGapMargin}"/>
+        <ui:TitleBar Grid.Row="0" Title="{loc:Loc Win_Crash}" Margin="{StaticResource TitleBarResizeGapMargin}"/>
 
         <ui:InfoBar Grid.Row="1" Margin="14,10,14,8" IsOpen="True" IsClosable="False" Severity="Error"
-                    Title="ツールの動作中にエラーが発生しました"
-                    Message="下の内容には、直前にツールが何をしていたかの記録(操作ログ)とエラーの詳細が含まれています。「GitHubで報告」を押すと、この内容が入力された状態でGitHub Issue作成ページが開きます(GitHubアカウントでのログインが必要です)。"/>
+                    Title="{loc:Loc Crash_InfoTitle}"
+                    Message="{loc:Loc Crash_InfoMessage}"/>
 
         <ui:Card Grid.Row="2" Margin="14,0,14,10" Padding="0">
             <TextBox x:Name="ReportText" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
@@ -28,11 +29,11 @@
         </ui:Card>
 
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="14,0,14,14">
-            <ui:Button x:Name="ReportOnGitHubButton" Content="GitHubで報告" Icon="{ui:SymbolIcon Bug24}"
+            <ui:Button x:Name="ReportOnGitHubButton" Content="{loc:Loc Common_ReportOnGitHub}" Icon="{ui:SymbolIcon Bug24}"
                        Appearance="Primary" Click="ReportOnGitHubButton_Click"/>
-            <ui:Button x:Name="CopyButton" Content="コピー" Icon="{ui:SymbolIcon Copy24}"
+            <ui:Button x:Name="CopyButton" Content="{loc:Loc Common_Copy}" Icon="{ui:SymbolIcon Copy24}"
                        Margin="8,0,0,0" Click="CopyButton_Click"/>
-            <ui:Button x:Name="CloseButton" Content="閉じる" Margin="8,0,0,0" Click="CloseButton_Click"/>
+            <ui:Button x:Name="CloseButton" Content="{loc:Loc Common_Close}" Margin="8,0,0,0" Click="CloseButton_Click"/>
         </StackPanel>
     </Grid>
 </ui:FluentWindow>

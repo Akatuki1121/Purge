@@ -62,7 +62,7 @@ namespace Purge.UI
             catch (System.Exception ex)
             {
                 MessageBox.Show(
-                    $"ブラウザを開けませんでした。お手数ですが「コピー」ボタンで内容をコピーし、\n{ex.Message}\n\n手動でGitHubのIssueページに貼り付けてください。",
+                    Loc.F("Msg_CrashBrowserFailed", ex.Message),
                     Loc.T("Common_Error"), MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
