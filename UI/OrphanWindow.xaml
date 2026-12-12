@@ -8,7 +8,7 @@
         mc:Ignorable="d"
         Title="{loc:Loc Win_Orphan}" Height="660" Width="960" MinWidth="620" MinHeight="420"
         Icon="app.ico"
-        ExtendsContentIntoTitleBar="True">
+        ExtendsContentIntoTitleBar="True" WindowStartupLocation="CenterOwner">
     <Window.Resources>
         <!-- WPF-UIのAppearance="Danger"は背景赤に対し既定の文字色のコントラストが弱いため、白文字を明示する -->
         <Style x:Key="DangerButtonReadable" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
@@ -69,7 +69,12 @@
         </ui:Card>
 
         <ui:Card Grid.Row="3" Margin="14,0,14,14" Padding="14,10">
-            <WrapPanel Orientation="Horizontal">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+            <WrapPanel Grid.Column="0" Orientation="Horizontal">
                 <ui:ToggleSwitch x:Name="DryRunToggle" OnContent="{loc:Loc Safe_On}" OffContent="{loc:Loc Safe_Off}" IsChecked="True"
                                   VerticalAlignment="Center" Checked="DryRunToggle_Changed" Unchecked="DryRunToggle_Changed"
                                   ToolTip="{loc:Loc Safe_Tooltip}"/>
@@ -87,6 +92,9 @@
                 <ui:Button x:Name="ExportButton" Content="{loc:Loc Btn_ExportPro}" Icon="{ui:SymbolIcon ArrowDownload24}"
                            Margin="8,0,0,0" Click="ExportButton_Click"/>
             </WrapPanel>
+            <ui:Button Grid.Column="1" x:Name="CloseButton" Content="{loc:Loc Common_Close}"
+                       Margin="16,0,0,0" VerticalAlignment="Center" Click="CloseButton_Click"/>
+            </Grid>
         </ui:Card>
     </Grid>
 </ui:FluentWindow>

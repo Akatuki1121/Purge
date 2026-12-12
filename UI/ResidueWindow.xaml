@@ -8,7 +8,7 @@
         mc:Ignorable="d"
         Title="{loc:Loc Win_Residue}" Height="620" Width="920" MinWidth="620" MinHeight="420"
         Icon="app.ico"
-        ExtendsContentIntoTitleBar="True"
+        ExtendsContentIntoTitleBar="True" WindowStartupLocation="CenterOwner"
         PreviewKeyDown="Window_PreviewKeyDown">
     <Window.Resources>
         <!-- WPF-UIのAppearance="Danger"は背景赤に対し既定の文字色のコントラストが弱いため、白文字を明示する -->
@@ -76,7 +76,12 @@
         <ui:Card Grid.Row="3" Margin="14,0,14,14" Padding="14,10">
             <StackPanel>
                 <TextBlock x:Name="ResultText" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="Collapsed"/>
-                <WrapPanel Orientation="Horizontal">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                <WrapPanel Grid.Column="0" Orientation="Horizontal">
                     <ui:Button x:Name="DeleteButton" Content="{loc:Loc Btn_DeleteSelected}" Style="{StaticResource DangerButtonReadable}"
                                Icon="{ui:SymbolIcon Delete24}" Click="DeleteButton_Click"/>
                     <ui:Button x:Name="UndoButton" Content="{loc:Loc Btn_UndoDelete}" Icon="{ui:SymbolIcon ArrowUndo24}"
@@ -84,6 +89,9 @@
                     <ui:Button x:Name="ExportButton" Content="{loc:Loc Btn_ExportPro}" Icon="{ui:SymbolIcon ArrowDownload24}"
                                Margin="12,0,0,0" Click="ExportButton_Click"/>
                 </WrapPanel>
+                <ui:Button Grid.Column="1" x:Name="CloseButton" Content="{loc:Loc Common_Close}"
+                           Margin="16,0,0,0" VerticalAlignment="Center" Click="CloseButton_Click"/>
+                </Grid>
             </StackPanel>
         </ui:Card>
     </Grid>
