@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using Purge.Localization;
 
 namespace Purge
 {
@@ -26,7 +27,7 @@ namespace Purge
 
         public static void OpenIssueWithReport(string errorReport)
         {
-            OpenIssue("[自動生成] エラー報告", errorReport, "bug,auto-report");
+            OpenIssue(Loc.T("Issue_AutoTitle"), errorReport, "bug,auto-report");
         }
 
         public static void OpenIssue(string title, string body, string labels = "bug")
@@ -36,8 +37,7 @@ namespace Purge
             var baseUrl = $"{RepositoryUrl}/issues/new?title={encodedTitle}&body=";
             var suffix = $"&labels={encodedLabels}";
 
-            const string truncationNotice =
-                "\n\n(レポートが長いため一部省略されました。全文が必要な場合はアプリ内の「コピー」ボタンをお使いください。)";
+            var truncationNotice = Loc.T("Issue_Truncation");
 
             var encodedBody = Uri.EscapeDataString(body);
             int overflow = (baseUrl.Length + encodedBody.Length + suffix.Length) - MaxUrlLength;

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.ComponentModel;
+using Purge.Localization;
 
 namespace Purge.UI
 {
@@ -32,21 +33,21 @@ namespace Purge.UI
         /// </summary>
         public string LocationDescription => Candidate.ParentLocationLabel switch
         {
-            "Program Files" or "Program Files (x86)" => "アプリ本体の置き場",
-            "AppData\\Roaming" => "アプリの設定・データ置き場",
-            "AppData\\Local" => "アプリのキャッシュ・一時データ置き場",
+            "Program Files" or "Program Files (x86)" => Loc.T("Orphan_LocProgramFiles"),
+            "AppData\\Roaming" => Loc.T("Orphan_LocRoaming"),
+            "AppData\\Local" => Loc.T("Orphan_LocLocal"),
             _ => Candidate.ParentLocationLabel,
         };
 
         /// <summary>ファイル数を「123個」のように表示。集計できなかった場合は不明表記。</summary>
-        public string FileCountDisplay => Candidate.FileCount is int count ? $"{count:N0}個" : "不明";
+        public string FileCountDisplay => Candidate.FileCount is int count ? Loc.F("Orphan_FileCount", count.ToString("N0")) : Loc.T("Common_Unknown");
 
         /// <summary>合計サイズを読みやすい単位(KB/MB/GB)で表示。</summary>
         public string SizeDisplay
         {
             get
             {
-                if (Candidate.TotalSizeBytes is not long bytes) return "不明";
+                if (Candidate.TotalSizeBytes is not long bytes) return Loc.T("Common_Unknown");
 
                 return bytes switch
                 {
@@ -66,18 +67,18 @@ namespace Purge.UI
         {
             get
             {
-                if (Candidate.LastModified is not DateTime lastModified) return "不明";
+                if (Candidate.LastModified is not DateTime lastModified) return Loc.T("Common_Unknown");
 
                 var age = DateTime.Now - lastModified;
                 var relative = age switch
                 {
-                    { TotalDays: < 7 } => "1週間以内 ⚠ 最近使われた可能性あり",
-                    { TotalDays: < 30 } => "1か月以内",
-                    { TotalDays: < 180 } => "半年以内",
-                    { TotalDays: < 365 } => "1年以内",
-                    _ => "1年以上前",
+                    { TotalDays: < 7 } => Loc.T("Orphan_Age_Week"),
+                    { TotalDays: < 30 } => Loc.T("Orphan_Age_Month"),
+                    { TotalDays: < 180 } => Loc.T("Orphan_Age_HalfYear"),
+                    { TotalDays: < 365 } => Loc.T("Orphan_Age_Year"),
+                    _ => Loc.T("Orphan_Age_Older"),
                 };
-                return $"{lastModified:yyyy/MM/dd} ({relative})";
+                return Loc.F("Orphan_LastModified", lastModified, relative);
             }
         }
 

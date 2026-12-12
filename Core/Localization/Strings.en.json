@@ -164,6 +164,8 @@
   "Reason_PathSystem": "In the system PATH",
   "Reason_StartupFolder": "Shortcut in the Startup folder",
   "Reason_MftMatch": "File or folder name matches (MFT search)",
+  "Reason_MsixUserData": "MSIX/AppX package user data folder",
+  "Orphan_DetectedDetail": "Detected as an unknown folder",
   "Win_Orphan": "Unknown folder search results",
   "Orphan_InfoTitle": "Check carefully before deleting",
   "Orphan_InfoMessage": "These are candidate folders whose owning app can no longer be identified. Be especially careful with folders whose \"Last modified\" date is recent, as they may still be in use. Click a row to select it (Ctrl/Shift for multiple selection).",

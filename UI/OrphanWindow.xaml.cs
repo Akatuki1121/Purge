@@ -122,9 +122,7 @@ namespace Purge.UI
             if (!dryRun && selected.Count > 1 && !LicenseState.IsProUnlocked)
             {
                 var purchaseConfirm = MessageBox.Show(
-                    $"複数フォルダ({selected.Count}件)の一括削除はPro版の機能です。\n\n" +
-                    "無料版では1件ずつ削除できます。\n\n" +
-                    "購入ページを開きますか？",
+                    Loc.F("Msg_OrphanBatchPro", selected.Count),
                     Loc.T("Common_ProFeatureAlt"), MessageBoxButton.YesNo, MessageBoxImage.Information);
                 if (purchaseConfirm == MessageBoxResult.Yes)
                 {
@@ -136,10 +134,7 @@ namespace Purge.UI
             if (!dryRun)
             {
                 var confirm = MessageBox.Show(
-                    $"選択した{selected.Count}件を実際に削除します。\n\n" +
-                    "これらは「対応アプリ不明フォルダ」であり、誤検出の可能性があります。\n" +
-                    "本当に不要と確認したものだけ選択していることを確認してください。\n\n" +
-                    "よろしいですか？この操作は取り消せません。",
+                    Loc.F("Msg_ConfirmDeleteOrphan", selected.Count),
                     Loc.T("Common_Confirm"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
                 if (confirm != MessageBoxResult.Yes) return;
 
@@ -149,14 +144,14 @@ namespace Purge.UI
                     {
                         Category = ResidueCategory.MftFile,
                         Location = item.FullPath,
-                        Detail = "対応アプリ不明フォルダとして検出",
+                        Detail = Loc.T("Orphan_DetectedDetail"),
                     }).ToList();
                     _backupWriter.Write(backupItems);
                 }
                 catch (System.Exception ex)
                 {
                     MessageBox.Show(
-                        $"削除前マニフェストを作成できなかったため、削除を中止しました。\n{ex.Message}",
+                        Loc.F("Msg_ManifestFailed", ex.Message),
                         Loc.T("Common_BackupFailed"), MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
@@ -171,7 +166,7 @@ namespace Purge.UI
                 {
                     Category = ResidueCategory.MftFile,
                     Location = item.FullPath,
-                    Detail = "対応アプリ不明フォルダとして検出",
+                    Detail = Loc.T("Orphan_DetectedDetail"),
                 };
 
                 var result = _remover.Remove(residueItem, dryRun);
@@ -218,8 +213,7 @@ namespace Purge.UI
             }
 
             var confirm = MessageBox.Show(
-                $"選択した{selected.Count}件を今後の対応アプリ不明フォルダのスキャンから除外します。\n\n" +
-                "ファイルやフォルダは削除されません。\nよろしいですか？",
+                Loc.F("Msg_ConfirmExclude", selected.Count),
                 Loc.T("Title_Exclude"), MessageBoxButton.YesNo, MessageBoxImage.Information);
             if (confirm != MessageBoxResult.Yes) return;
 
@@ -274,12 +268,12 @@ namespace Purge.UI
                 }
 
                 System.IO.File.WriteAllText(dialog.FileName, sb.ToString(), System.Text.Encoding.UTF8);
-                MessageBox.Show($"候補フォルダ一覧({_items.Count}件)をCSV出力しました:\n{dialog.FileName}",
+                MessageBox.Show(Loc.F("Msg_ExportOrphanDone", _items.Count, dialog.FileName),
                     Loc.T("Common_ExportDone"), MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"エクスポート中にエラーが発生しました:\n{ex.Message}",
+                MessageBox.Show(Loc.F("Msg_ExportFailed", ex.Message),
                     Loc.T("Common_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }

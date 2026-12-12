@@ -517,7 +517,7 @@ public partial class MainWindow : FluentWindow
         {
             var progress = new Progress<ScanProgress>(value =>
             {
-                ScanStatusText.Text = $"{value.Category}: {value.CurrentItem}";
+                ScanStatusText.Text = Loc.F("Scan_Line", value.Category, value.CurrentItem);
             });
             var results = await Task.Run(() =>
                 _scanner.ScanAll(appName, includeMftSearch: false,
@@ -662,7 +662,7 @@ public partial class MainWindow : FluentWindow
         {
             var names = string.Join("\n", selectedApps.Select(a => Loc.F("List_Bullet", a.DisplayName)));
             var confirm = MessageBox.Show(
-                $"以下の{selectedApps.Count}件を一括でアンインストールします。\n\n{names}\n\nよろしいですか？",
+                Loc.F("Msg_BatchConfirm", selectedApps.Count, names),
                 Loc.T("Common_Confirm"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (confirm != MessageBoxResult.Yes) return;
         }
@@ -869,8 +869,7 @@ public partial class MainWindow : FluentWindow
         }
 
         var confirm = MessageBox.Show(
-            "選択したバックアップからファイル・フォルダ・レジストリを復元します。\n" +
-            "既存のファイルやレジストリ値は上書きされる場合があります。\n\n実行しますか？",
+            Loc.T("Msg_RestoreConfirm"),
             Loc.T("Title_Restore"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (confirm != MessageBoxResult.Yes)
         {
@@ -1013,9 +1012,7 @@ public partial class MainWindow : FluentWindow
             var msiPath = await UpdateDownloader.DownloadAsync(_pendingUpdateMsiUrl, progress);
 
             var result = MessageBox.Show(
-                $"バージョン {_pendingUpdateTag} のダウンロードが完了しました。\n\n" +
-                "今すぐインストーラーを起動しますか?\n" +
-                "(インストール中はPurgeを終了する必要があります。管理者権限の確認が表示されます)",
+                Loc.F("Upd_DownloadDone", _pendingUpdateTag),
                 Loc.T("Title_DownloadDone"), MessageBoxButton.YesNo, MessageBoxImage.Information);
 
             if (result == MessageBoxResult.Yes)
@@ -1040,8 +1037,7 @@ public partial class MainWindow : FluentWindow
         catch (Exception ex)
         {
             MessageBox.Show(
-                $"アップデートのダウンロードに失敗しました。\n\n{ex.Message}\n\n" +
-                "手動でRelasesページからダウンロードしてください。",
+                Loc.F("Upd_DownloadFailed", ex.Message),
                 Loc.T("Title_DownloadFailed"), MessageBoxButton.OK, MessageBoxImage.Warning);
             UpdateDownloadButton.Content = originalContent;
         }

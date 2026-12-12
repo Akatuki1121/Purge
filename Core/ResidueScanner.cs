@@ -5,6 +5,7 @@ using System.Linq;
 using System.ServiceProcess;
 using System.Threading;
 using Microsoft.Win32;
+using Purge.Localization;
 
 namespace Purge
 {
@@ -95,7 +96,7 @@ namespace Purge
             _log.Info("ResidueScan", "横断残存物スキャンを開始", appName);
             var results = new List<ResidueItem>();
 
-            progress?.Report(new ScanProgress("準備", appName, 0));
+            progress?.Report(new ScanProgress(Loc.T("Scan_Stage_Prepare"), appName, 0));
             results.AddRange(ScanRegistry(appName, cancellationToken, progress));
             results.AddRange(ScanServices(appName, cancellationToken, progress));
             results.AddRange(ScanScheduledTasks(appName, cancellationToken, progress));
@@ -114,7 +115,7 @@ namespace Purge
                     {
                         Category = ResidueCategory.MftFile,
                         Location = packageDataPath,
-                        Detail = "MSIX/AppXパッケージのユーザーデータフォルダ",
+                        Detail = Loc.T("Reason_MsixUserData"),
                     });
                 }
             }
@@ -154,14 +155,14 @@ namespace Purge
                     foreach (var childName in root.GetSubKeyNames())
                     {
                         cancellationToken.ThrowIfCancellationRequested();
-                        progress?.Report(new ScanProgress("レジストリ", childName, 0));
+                        progress?.Report(new ScanProgress(Loc.T("Scan_Stage_Registry"), childName, 0));
                         if (NameMatcher.IsSafeMatch(childName, appName))
                         {
                             results.Add(new ResidueItem
                             {
                                 Category = ResidueCategory.Registry,
                                 Location = $@"{hive.Name}\{subKeyPath}\{childName}",
-                                Detail = "キー名がアプリ名と一致",
+                                Detail = Loc.T("Reason_KeyNameMatches"),
                             });
                         }
                     }
@@ -196,7 +197,7 @@ namespace Purge
                 foreach (var service in ServiceController.GetServices())
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    progress?.Report(new ScanProgress("サービス", service.DisplayName, 0));
+                    progress?.Report(new ScanProgress(Loc.T("Scan_Stage_Service"), service.DisplayName, 0));
                     if (NameMatcher.IsSafeMatch(service.ServiceName, appName) ||
                         NameMatcher.IsSafeMatch(service.DisplayName, appName))
                     {
@@ -211,7 +212,7 @@ namespace Purge
                         {
                             Category = ResidueCategory.Service,
                             Location = service.ServiceName,
-                            Detail = $"表示名: {service.DisplayName}, 状態: {service.Status}",
+                            Detail = Loc.F("Reason_ServiceInfo", service.DisplayName, service.Status),
                             IsMarkedForDeletion = registryState == ServiceRegistryState.MarkedForDeletion,
                         });
                     }
@@ -292,7 +293,7 @@ namespace Purge
                 foreach (var taskGuid in tasksKey.GetSubKeyNames())
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    progress?.Report(new ScanProgress("タスク", taskGuid, 0));
+                    progress?.Report(new ScanProgress(Loc.T("Scan_Stage_ScheduledTask"), taskGuid, 0));
                     using var taskKey = tasksKey.OpenSubKey(taskGuid);
                     var taskPath = taskKey?.GetValue(WellKnownConstants.RegistryValueNames.ScheduledTaskPath) as string;
 
@@ -303,7 +304,7 @@ namespace Purge
                         {
                             Category = ResidueCategory.ScheduledTask,
                             Location = taskPath,
-                            Detail = $"タスクID: {taskGuid}",
+                            Detail = Loc.F("Reason_TaskId", taskGuid),
                         });
                     }
                 }
@@ -346,14 +347,14 @@ namespace Purge
                     foreach (var entry in entries)
                     {
                         cancellationToken.ThrowIfCancellationRequested();
-                        progress?.Report(new ScanProgress("PATH", entry, 0));
+                        progress?.Report(new ScanProgress(Loc.T("Scan_Stage_EnvironmentPath"), entry, 0));
                         if (NameMatcher.IsSafeMatchAnywhere(entry, appName))
                         {
                             results.Add(new ResidueItem
                             {
                                 Category = ResidueCategory.EnvironmentPath,
                                 Location = entry,
-                                Detail = $"{label}PATH内",
+                                Detail = Loc.T(target == EnvironmentVariableTarget.User ? "Reason_PathUser" : "Reason_PathSystem"),
                                 PathTarget = target,
                             });
                         }
@@ -397,7 +398,7 @@ namespace Purge
                     foreach (var valueName in runKey.GetValueNames())
                     {
                         cancellationToken.ThrowIfCancellationRequested();
-                        progress?.Report(new ScanProgress("スタートアップ", valueName, 0));
+                        progress?.Report(new ScanProgress(Loc.T("Scan_Stage_Startup"), valueName, 0));
                         var value = runKey.GetValue(valueName) as string ?? "";
                         if (NameMatcher.IsSafeMatch(valueName, appName) ||
                             NameMatcher.IsSafeMatchAnywhere(value, appName))
@@ -436,14 +437,14 @@ namespace Purge
                     foreach (var file in Directory.EnumerateFiles(folder))
                     {
                         cancellationToken.ThrowIfCancellationRequested();
-                        progress?.Report(new ScanProgress("スタートアップ", Path.GetFileName(file), 0));
+                        progress?.Report(new ScanProgress(Loc.T("Scan_Stage_Startup"), Path.GetFileName(file), 0));
                         if (NameMatcher.IsSafeMatch(Path.GetFileName(file), appName))
                         {
                             results.Add(new ResidueItem
                             {
                                 Category = ResidueCategory.Startup,
                                 Location = file,
-                                Detail = "スタートアップフォルダ内のショートカット",
+                                Detail = Loc.T("Reason_StartupFolder"),
                             });
                         }
                     }
@@ -470,15 +471,15 @@ namespace Purge
             CancellationToken cancellationToken, IProgress<ScanProgress>? progress,
             IReadOnlyCollection<string>? pathPrefixes)
         {
-            progress?.Report(new ScanProgress("MFT", $"{driveLetter}: 全体を走査中", 0));
+            progress?.Report(new ScanProgress(Loc.T("Scan_Stage_Mft"), Loc.F("Scan_MftWhole", driveLetter), 0));
             var paths = _mft.Search(driveLetter, appName, cancellationToken,
                 new Progress<int>(records => progress?.Report(new ScanProgress(
-                    "MFT", $"{driveLetter}: {records:N0}件を走査中", -1))), pathPrefixes);
+                    Loc.T("Scan_Stage_Mft"), Loc.F("Scan_MftRecords", driveLetter, records.ToString("N0")), -1))), pathPrefixes);
             return paths.Select(p => new ResidueItem
             {
                 Category = ResidueCategory.MftFile,
                 Location = p,
-                Detail = "MFT検索でファイル名/フォルダ名が一致",
+                Detail = Loc.T("Reason_MftMatch"),
             }).ToList();
         }
     }

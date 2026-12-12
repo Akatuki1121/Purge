@@ -164,6 +164,8 @@
   "Reason_PathSystem": "システムPATH内",
   "Reason_StartupFolder": "スタートアップフォルダ内のショートカット",
   "Reason_MftMatch": "MFT検索でファイル名/フォルダ名が一致",
+  "Reason_MsixUserData": "MSIX/AppXパッケージのユーザーデータフォルダ",
+  "Orphan_DetectedDetail": "対応アプリ不明フォルダとして検出",
   "Win_Orphan": "不明フォルダの検索結果",
   "Orphan_InfoTitle": "削除前に必ず確認してください",
   "Orphan_InfoMessage": "どのアプリが作ったものか分からなくなったフォルダの候補一覧です。「最終更新」が最近のものは、まだ使われている可能性があるため特に注意してください。行をクリックすると選択できます(Ctrl/Shiftで複数選択可)。",

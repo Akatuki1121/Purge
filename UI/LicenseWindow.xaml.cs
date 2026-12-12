@@ -29,7 +29,7 @@ namespace Purge.UI
                 StatusInfoBar.Title = Loc.T("Lic_ProTitle");
                 StatusInfoBar.Message = Loc.T("Lic_ProMessage");
                 LicenseDetailText.Text =
-                    $"登録メールアドレス: {license.Email}\n発行日: {license.IssuedAtUtc.ToLocalTime():yyyy/MM/dd}\nプラン: {license.Edition}(無期限)";
+                    Loc.F("Lic_Detail", license.Email, license.IssuedAtUtc.ToLocalTime(), license.Edition);
                 DeactivateButton.Visibility = Visibility.Visible;
                 SetKeyEntryVisible(false);
             }
@@ -123,7 +123,7 @@ namespace Purge.UI
             }
             catch (System.Exception ex)
             {
-                MessageBox.Show($"購入ページを開けませんでした。\n{ex.Message}",
+                MessageBox.Show(Loc.F("Msg_PurchaseOpenFailed", ex.Message),
                     Loc.T("Common_Error"), MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
