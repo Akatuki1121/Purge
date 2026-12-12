@@ -152,9 +152,10 @@
             </StackPanel>
         </Grid>
 
-                <ui:Card Grid.Row="4" Margin="14,0,14,10" Padding="0">
+                <ui:Card Grid.Row="4" Margin="14,0,14,10" Padding="0"
+                         HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
                     <Grid>
-                        <ListView x:Name="AppListView" SelectionMode="Extended" BorderThickness="0" Background="Transparent"
+                        <ListView x:Name="AppListView" SelectionMode="Extended" Visibility="Collapsed" BorderThickness="0" Background="Transparent"
                                   ItemContainerStyle="{StaticResource AppListItemStyle}"
                                   ScrollViewer.HorizontalScrollBarVisibility="Auto"
                                   GridViewColumnHeader.Click="AppListView_ColumnHeaderClick">

@@ -249,6 +249,7 @@ public partial class MainWindow : FluentWindow
         CountText.Text = Loc.T("Count_Loading");
         EmptyStateText.Text = Loc.T("Empty_Loading");
         EmptyStatePanel.Visibility = Visibility.Visible;
+        AppListView.Visibility = Visibility.Collapsed;
 
         var apps = await Task.Run(() => _inventory.GetInstalledApps());
         var items = apps.Select(a => new AppListItem(a)).ToList();
@@ -445,7 +446,9 @@ public partial class MainWindow : FluentWindow
         }
 
         var visibleCount = _appView.Cast<object>().Count();
+        // 空表示と一覧の見出し行が重ならないよう、空の時は一覧自体を隠す
         EmptyStatePanel.Visibility = visibleCount == 0 ? Visibility.Visible : Visibility.Collapsed;
+        AppListView.Visibility = visibleCount == 0 ? Visibility.Collapsed : Visibility.Visible;
         EmptyStateText.Text = _totalAppCount == 0
             ? Loc.T("Empty_None")
             : Loc.T("Empty_NoMatch");
