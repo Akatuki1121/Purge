@@ -42,7 +42,11 @@
         </StackPanel>
 
         <Grid Grid.Row="3">
-            <ui:Card Margin="14,0,14,10" Padding="0">
+            <!-- Cardは既定で中身を中央に寄せるため、一覧が領域いっぱいに広がるよう明示する。
+                 これが無いと件数が少ない時に一覧が中央に浮き、空表示と列見出しが重なる。 -->
+            <ui:Card Margin="14,0,14,10" Padding="0"
+                     HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                     HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
                 <ListView x:Name="OrphanListView" SelectionMode="Extended" BorderThickness="0" Background="Transparent"
                           VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
                           VirtualizingPanel.IsVirtualizingWhenGrouping="True"

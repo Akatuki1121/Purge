@@ -107,7 +107,9 @@ namespace Purge.UI
 
         private void UpdateEmptyState()
         {
+            // 空の時は列見出しだけの一覧を残さず、空表示だけを見せる(見出しとの重なり防止)。
             EmptyText.Visibility = _items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            OrphanListView.Visibility = _items.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         }
 
         /// <summary>
