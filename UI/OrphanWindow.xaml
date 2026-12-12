@@ -9,13 +9,6 @@
         Title="{loc:Loc Win_Orphan}" Height="660" Width="960" MinWidth="620" MinHeight="420"
         Icon="app.ico"
         ExtendsContentIntoTitleBar="True" WindowStartupLocation="CenterOwner">
-    <Window.Resources>
-        <!-- WPF-UIのAppearance="Danger"は背景赤に対し既定の文字色のコントラストが弱いため、白文字を明示する -->
-        <Style x:Key="DangerButtonReadable" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
-            <Setter Property="Appearance" Value="Danger"/>
-            <Setter Property="Foreground" Value="White"/>
-        </Style>
-    </Window.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>

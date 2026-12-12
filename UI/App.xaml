@@ -5,13 +5,35 @@
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
     <Application.Resources>
         <ResourceDictionary>
-            <!-- WPF-UIのTitleBarはウィンドウ最上端までHTCAPTIONを返し、WindowChromeの上辺リサイズ枠を覆ってしまう。
-                 TitleBarの上に隙間を空けて、上辺ドラッグでの高さ変更を可能にする。 -->
-            <Thickness x:Key="TitleBarResizeGapMargin">0,4,0,0</Thickness>
             <ResourceDictionary.MergedDictionaries>
                 <ui:ThemesDictionary Theme="Light"/>
                 <ui:ControlsDictionary/>
             </ResourceDictionary.MergedDictionaries>
+
+            <!-- WPF-UIのTitleBarはウィンドウ最上端までHTCAPTIONを返し、WindowChromeの上辺リサイズ枠を覆ってしまう。
+                 TitleBarの上に隙間を空けて、上辺ドラッグでの高さ変更を可能にする。 -->
+            <Thickness x:Key="TitleBarResizeGapMargin">0,4,0,0</Thickness>
+
+            <!-- 全画面で共通の配置の値。画面ごとの余白のばらつきをここで揃える。
+                 左右の余白は14、見出し行は上10・下8、一覧カードは下10、フッターは下14が基準。 -->
+            <Thickness x:Key="HeaderMargin">14,10,14,8</Thickness>
+            <Thickness x:Key="CardMargin">14,0,14,10</Thickness>
+            <Thickness x:Key="FooterMargin">14,0,14,14</Thickness>
+            <Thickness x:Key="FooterCardPadding">14,10</Thickness>
+            <!-- ボタン同士の間隔と、操作のまとまりが変わる所の間隔 -->
+            <Thickness x:Key="ButtonGapMargin">8,0,0,0</Thickness>
+            <Thickness x:Key="GroupGapMargin">16,0,0,0</Thickness>
+            <!-- 入力欄の見出し。次の入力欄との間は4、前の要素との間は12で揃える -->
+            <Style x:Key="FormLabel" TargetType="TextBlock">
+                <Setter Property="FontWeight" Value="Bold"/>
+                <Setter Property="Margin" Value="0,12,0,4"/>
+            </Style>
+
+            <!-- WPF-UIのAppearance="Danger"は背景赤に対し既定の文字色のコントラストが弱いため、白文字を明示する -->
+            <Style x:Key="DangerButtonReadable" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                <Setter Property="Appearance" Value="Danger"/>
+                <Setter Property="Foreground" Value="White"/>
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

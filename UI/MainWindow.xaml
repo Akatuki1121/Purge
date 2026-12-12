@@ -38,12 +38,6 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Padding" Value="8,5"/>
         </Style>
-        <!-- WPF-UIのAppearance="Danger"は背景赤に対し既定の文字色のコントラストが弱いため、
-             白文字を明示して視認性を確保する。ResidueWindow/OrphanWindowの危険ボタンにも同じ対策を適用する。 -->
-        <Style x:Key="DangerButtonReadable" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
-            <Setter Property="Appearance" Value="Danger"/>
-            <Setter Property="Foreground" Value="White"/>
-        </Style>
     </Window.Resources>
 
     <Grid>
