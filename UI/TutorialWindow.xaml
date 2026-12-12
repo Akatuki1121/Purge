@@ -6,9 +6,29 @@
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:loc="clr-namespace:Purge.UI.Localization"
         mc:Ignorable="d"
-        Title="{loc:Loc Menu_Tutorial}" Height="520" Width="640" MinWidth="480" MinHeight="360"
+        Title="{loc:Loc Menu_Tutorial}" Height="600" Width="700" MinWidth="480" MinHeight="360"
         Icon="app.ico"
         ExtendsContentIntoTitleBar="True" WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <Style x:Key="TutorialHeading" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,18,0,6"/>
+        </Style>
+        <Style x:Key="TutorialBody" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="LineHeight" Value="22"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="TutorialImage" TargetType="Image">
+            <Setter Property="Stretch" Value="Uniform"/>
+            <Setter Property="MaxWidth" Value="600"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Margin" Value="0,8,0,4"/>
+            <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality"/>
+        </Style>
+    </Window.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -19,7 +39,38 @@
         <ui:TitleBar Grid.Row="0" Title="{loc:Loc Menu_Tutorial}" Margin="{StaticResource TitleBarResizeGapMargin}"/>
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="14,10,14,10">
-            <TextBlock Text="{loc:Loc Tutorial_Body}" TextWrapping="Wrap" FontSize="13" LineHeight="22"/>
+            <StackPanel>
+                <TextBlock Text="{loc:Loc Tutorial_Main_Title}" Style="{StaticResource TutorialHeading}" Margin="0,0,0,6"/>
+                <TextBlock Text="{loc:Loc Tutorial_Main_Body}" Style="{StaticResource TutorialBody}"/>
+                <Image Source="Assets/Tutorial/main_overview.png" Style="{StaticResource TutorialImage}"/>
+
+                <TextBlock Text="{loc:Loc Tutorial_Safe_Title}" Style="{StaticResource TutorialHeading}"/>
+                <TextBlock Text="{loc:Loc Tutorial_Safe_Body}" Style="{StaticResource TutorialBody}"/>
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="Assets/Tutorial/badge_safe.png" Stretch="None" Margin="0,8,12,4"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <Image Source="Assets/Tutorial/badge_live.png" Stretch="None" Margin="0,8,0,4"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                </StackPanel>
+
+                <TextBlock Text="{loc:Loc Tutorial_Residue_Title}" Style="{StaticResource TutorialHeading}"/>
+                <TextBlock Text="{loc:Loc Tutorial_Residue_Body}" Style="{StaticResource TutorialBody}"/>
+                <Image Source="Assets/Tutorial/residue_overview.png" Style="{StaticResource TutorialImage}"/>
+
+                <TextBlock Text="{loc:Loc Tutorial_AfterDelete_Title}" Style="{StaticResource TutorialHeading}"/>
+                <TextBlock Text="{loc:Loc Tutorial_AfterDelete_Body}" Style="{StaticResource TutorialBody}"/>
+                <Image Source="Assets/Tutorial/residue_after_delete_undo.png" Style="{StaticResource TutorialImage}"/>
+                <Image Source="Assets/Tutorial/residue_empty_confirmed.png" Style="{StaticResource TutorialImage}"/>
+
+                <TextBlock Text="{loc:Loc Tutorial_Orphan_Title}" Style="{StaticResource TutorialHeading}"/>
+                <TextBlock Text="{loc:Loc Tutorial_Orphan_Body}" Style="{StaticResource TutorialBody}"/>
+                <Image Source="Assets/Tutorial/orphan_overview.png" Style="{StaticResource TutorialImage}"/>
+
+                <TextBlock Text="{loc:Loc Tutorial_Restore_Title}" Style="{StaticResource TutorialHeading}"/>
+                <TextBlock Text="{loc:Loc Tutorial_Restore_Body}" Style="{StaticResource TutorialBody}"/>
+                <Image Source="Assets/Tutorial/menu_more.png" Stretch="None" HorizontalAlignment="Left"
+                       Margin="0,8,0,4" RenderOptions.BitmapScalingMode="HighQuality"/>
+            </StackPanel>
         </ScrollViewer>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="14,0,14,14">

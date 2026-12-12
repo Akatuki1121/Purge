@@ -21,6 +21,15 @@ internal sealed class AppxPackageInventory
             const string script = @"
 $ErrorActionPreference = 'Stop'
 $startApps = @(Get-StartApps -ErrorAction SilentlyContinue)
+# パッケージごとにスタートアプリ全件を線形走査すると「パッケージ数×スタートアプリ数」に
+# 比例して遅くなるため、AppIDのプレフィックス(PackageFamilyName)で引ける連想配列へ組み替える。
+$startAppsByPrefix = @{}
+foreach ($startApp in $startApps) {
+    $prefix = ($startApp.AppID -split '!')[0]
+    if (-not $startAppsByPrefix.ContainsKey($prefix)) {
+        $startAppsByPrefix[$prefix] = $startApp
+    }
+}
 $packages = @(Get-AppxPackage | Where-Object {
     -not $_.IsFramework -and
     -not $_.NonRemovable -and
@@ -28,8 +37,7 @@ $packages = @(Get-AppxPackage | Where-Object {
 })
 $items = @(
     foreach ($package in $packages) {
-        $appIdPrefix = $package.PackageFamilyName + '!*'
-        $startApp = $startApps | Where-Object { $_.AppID -like $appIdPrefix } | Select-Object -First 1
+        $startApp = $startAppsByPrefix[$package.PackageFamilyName]
         $displayName = if ($startApp -and -not [string]::IsNullOrWhiteSpace($startApp.Name)) { $startApp.Name } else { $package.Name }
         [pscustomobject]@{
             DisplayName = $displayName

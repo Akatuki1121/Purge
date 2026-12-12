@@ -96,7 +96,9 @@ namespace Purge.UI
 
             UpdateFilterComboBox();
             UpdateTitle();
+            // 空の時は列見出しだけの一覧を残さず、空表示だけを見せる(見出しとの重なり防止)。
             EmptyText.Visibility = _items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            ResidueListView.Visibility = _items.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         }
 
         private static string FailureReasonKey(ResidueItem item) => $"{item.Category}|{item.Location}";
