@@ -62,7 +62,7 @@
                     </ListView.GroupStyle>
                     <ListView.View>
                         <GridView>
-                            <GridViewColumn Header="{loc:Loc Bug_TypeLabel}" Width="120" DisplayMemberBinding="{Binding CategoryText}"/>
+                            <GridViewColumn Header="{loc:Loc Col_Type}" Width="120" DisplayMemberBinding="{Binding CategoryText}"/>
                             <GridViewColumn Header="{loc:Loc Col_Location}" Width="500" DisplayMemberBinding="{Binding LocationText}"/>
                             <GridViewColumn Header="{loc:Loc Col_Reason}" Width="360" DisplayMemberBinding="{Binding ReasonText}"/>
                         </GridView>
