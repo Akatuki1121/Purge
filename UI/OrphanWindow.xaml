@@ -19,11 +19,11 @@
 
         <ui:TitleBar Grid.Row="0" Title="{loc:Loc Win_Orphan}" Margin="{StaticResource TitleBarResizeGapMargin}"/>
 
-        <ui:InfoBar Grid.Row="1" Margin="14,10,14,8" IsOpen="True" IsClosable="False" Severity="Warning"
+        <ui:InfoBar Grid.Row="1" Margin="{StaticResource HeaderMargin}" IsOpen="True" IsClosable="False" Severity="Warning"
                     Title="{loc:Loc Orphan_InfoTitle}"
                     Message="{loc:Loc Orphan_InfoMessage}"/>
 
-        <ui:Card Grid.Row="2" Margin="14,0,14,10" Padding="0">
+        <ui:Card Grid.Row="2" Margin="{StaticResource CardMargin}" Padding="0">
             <ListView x:Name="OrphanListView" SelectionMode="Extended" BorderThickness="0" Background="Transparent"
                       VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
                       ScrollViewer.CanContentScroll="True"
@@ -61,7 +61,7 @@
             </ListView>
         </ui:Card>
 
-        <ui:Card Grid.Row="3" Margin="14,0,14,14" Padding="14,10">
+        <ui:Card Grid.Row="3" Margin="{StaticResource FooterMargin}" Padding="{StaticResource FooterCardPadding}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -77,16 +77,16 @@
                                FontSize="11" FontWeight="Bold" Foreground="#1E7B34"/>
                 </Border>
                 <ui:Button x:Name="OpenFolderButton" Content="{loc:Loc Btn_OpenInExplorer}"
-                           Icon="{ui:SymbolIcon FolderOpen24}" Margin="16,0,0,0" Click="OpenFolderButton_Click"/>
+                           Icon="{ui:SymbolIcon FolderOpen24}" Margin="{StaticResource GroupGapMargin}" Click="OpenFolderButton_Click"/>
                 <ui:Button x:Name="ExcludeButton" Content="{loc:Loc Btn_ExcludeForever}"
-                           Icon="{ui:SymbolIcon EyeOff24}" Margin="8,0,0,0" Click="ExcludeButton_Click"/>
+                           Icon="{ui:SymbolIcon EyeOff24}" Margin="{StaticResource ButtonGapMargin}" Click="ExcludeButton_Click"/>
                 <ui:Button x:Name="DeleteButton" Content="{loc:Loc Btn_DeleteSelected}" Style="{StaticResource DangerButtonReadable}"
-                           Icon="{ui:SymbolIcon Delete24}" Margin="8,0,0,0" Click="DeleteButton_Click"/>
+                           Icon="{ui:SymbolIcon Delete24}" Margin="{StaticResource ButtonGapMargin}" Click="DeleteButton_Click"/>
                 <ui:Button x:Name="ExportButton" Content="{loc:Loc Btn_ExportPro}" Icon="{ui:SymbolIcon ArrowDownload24}"
-                           Margin="8,0,0,0" Click="ExportButton_Click"/>
+                           Margin="{StaticResource ButtonGapMargin}" Click="ExportButton_Click"/>
             </WrapPanel>
             <ui:Button Grid.Column="1" x:Name="CloseButton" Content="{loc:Loc Common_Close}"
-                       Margin="16,0,0,0" VerticalAlignment="Center" Click="CloseButton_Click"/>
+                       Margin="{StaticResource GroupGapMargin}" VerticalAlignment="Center" Click="CloseButton_Click"/>
             </Grid>
         </ui:Card>
     </Grid>

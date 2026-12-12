@@ -54,7 +54,7 @@
         <ui:TitleBar x:Name="MainTitleBar" Grid.Row="0" Title="Purge" ShowMaximize="True" ShowMinimize="True" Margin="{StaticResource TitleBarResizeGapMargin}"/>
 
         <Border Grid.Row="1" Background="#F7F9FC" BorderBrush="#E3E8EF" BorderThickness="0,0,0,1"
-                Padding="10,6">
+                Padding="14,6">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -65,22 +65,22 @@
                     <ui:Button Content="{loc:Loc Btn_Reload}" Icon="{ui:SymbolIcon ArrowSync24}"
                                Click="RefreshButton_Click"/>
                     <ui:Button Content="{loc:Loc Btn_Feedback}" Icon="{ui:SymbolIcon Bug24}"
-                               Margin="8,0,0,0" Click="ReportBugMenuItem_Click"/>
+                               Margin="{StaticResource ButtonGapMargin}" Click="ReportBugMenuItem_Click"/>
                     <ui:Button Content="{loc:Loc Btn_FindOrphans}" Icon="{ui:SymbolIcon Search24}"
-                               Margin="8,0,0,0" Click="ScanOrphanButton_Click"
+                               Margin="{StaticResource ButtonGapMargin}" Click="ScanOrphanButton_Click"
                                ToolTip="{loc:Loc Tip_FindOrphans}"/>
                 </WrapPanel>
                 <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,8,0"
                            ToolTip="{loc:Loc Tip_ScanStatus}">
                     <ui:SymbolIcon Symbol="ArrowSync24" FontSize="15" Foreground="#6B7785"/>
-                    <TextBlock x:Name="ScanStatusText" Text="{loc:Loc Scan_Idle}" Margin="6,0,8,0" Foreground="#6B7785"
+                    <TextBlock x:Name="ScanStatusText" Text="{loc:Loc Scan_Idle}" Margin="8,0,8,0" Foreground="#6B7785"
                                FontSize="11" VerticalAlignment="Center"/>
                     <ui:Button x:Name="CancelScanButton" Content="{loc:Loc Btn_Cancel}" Appearance="Secondary"
                                Visibility="Collapsed" Click="CancelScanButton_Click"/>
                     <ui:Button x:Name="CheckUpdateButton" Content="{loc:Loc Btn_CheckUpdate}" Icon="{ui:SymbolIcon ArrowDownload24}"
-                               Margin="8,0,0,0" Click="CheckUpdateButton_Click"/>
+                               Margin="{StaticResource ButtonGapMargin}" Click="CheckUpdateButton_Click"/>
                     <ui:Button x:Name="ProUpgradeButton" Content="{loc:Loc Btn_UpgradePro}" Appearance="Primary"
-                               Icon="{ui:SymbolIcon Star24}" Margin="8,0,0,0" Click="ProUpgradeButton_Click"/>
+                               Icon="{ui:SymbolIcon Star24}" Margin="{StaticResource ButtonGapMargin}" Click="ProUpgradeButton_Click"/>
                 </WrapPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                     <Menu Background="Transparent" Padding="4,0" VerticalAlignment="Center">
@@ -106,13 +106,13 @@
         </Border>
 
         <Border x:Name="ElevationWarningBorder" Grid.Row="2" Background="#FFF3CD" BorderBrush="#FFECB5"
-                BorderThickness="1" Padding="8" Margin="10,4,10,0" Visibility="Collapsed">
+                BorderThickness="1" Padding="10,8" Margin="14,8,14,0" Visibility="Collapsed">
             <TextBlock TextWrapping="Wrap" Foreground="#664D03"
                        Text="{loc:Loc Warn_NotAdmin}"/>
         </Border>
 
         <Border x:Name="UpdateAvailableBorder" Grid.Row="2" Background="#E7F1FF" BorderBrush="#B6D4FE"
-                BorderThickness="1" Padding="8" Margin="10,4,10,0" Visibility="Collapsed">
+                BorderThickness="1" Padding="10,8" Margin="14,8,14,0" Visibility="Collapsed">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -123,13 +123,13 @@
                            VerticalAlignment="Center"
                            Text=""/>
                 <ui:Button x:Name="UpdateDownloadButton" Grid.Column="1" Content="{loc:Loc Btn_Download}" Appearance="Primary"
-                           Margin="8,0,0,0" Click="UpdateDownloadButton_Click"/>
+                           Margin="{StaticResource ButtonGapMargin}" Click="UpdateDownloadButton_Click"/>
                 <ui:Button x:Name="UpdateDismissButton" Grid.Column="2" Content="{loc:Loc Btn_Later}" Appearance="Secondary"
-                           Margin="8,0,0,0" Click="UpdateDismissButton_Click"/>
+                           Margin="{StaticResource ButtonGapMargin}" Click="UpdateDismissButton_Click"/>
             </Grid>
         </Border>
 
-        <Grid Grid.Row="3" Margin="14,10,14,8">
+        <Grid Grid.Row="3" Margin="{StaticResource HeaderMargin}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
@@ -152,7 +152,7 @@
             </StackPanel>
         </Grid>
 
-                <ui:Card Grid.Row="4" Margin="14,0,14,10" Padding="0"
+                <ui:Card Grid.Row="4" Margin="{StaticResource CardMargin}" Padding="0"
                          HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
                     <Grid>
                         <ListView x:Name="AppListView" SelectionMode="Extended" Visibility="Collapsed" BorderThickness="0" Background="Transparent"
@@ -208,7 +208,7 @@
                     </Grid>
         </ui:Card>
 
-        <ui:Card Grid.Row="5" Margin="14,0,14,8" Padding="16,14">
+        <ui:Card Grid.Row="5" Margin="14,0,14,8" Padding="{StaticResource FooterCardPadding}">
             <StackPanel>
 
                 <!-- 通常操作: アンインストール(単体が基本、複数選択時のみ一括ボタンが現れる) -->
@@ -224,16 +224,16 @@
                     </Border>
                     <ui:Button x:Name="UninstallButton" Content="{loc:Loc Btn_Uninstall}"
                                Appearance="Primary" Icon="{ui:SymbolIcon Delete24}"
-                               Margin="16,0,0,0" Click="UninstallButton_Click"/>
+                               Margin="{StaticResource GroupGapMargin}" Click="UninstallButton_Click"/>
                     <ui:Button x:Name="BatchUninstallButton" Content="{loc:Loc Btn_BatchUninstallPro}"
-                               Icon="{ui:SymbolIcon Apps24}" Margin="8,0,0,0" Click="BatchUninstallButton_Click"
+                               Icon="{ui:SymbolIcon Apps24}" Margin="{StaticResource ButtonGapMargin}" Click="BatchUninstallButton_Click"
                                Visibility="Collapsed"/>
                 </WrapPanel>
 
             </StackPanel>
         </ui:Card>
 
-        <Expander x:Name="LogExpander" Grid.Row="6" Margin="14,0,14,10" IsExpanded="False"
+        <Expander x:Name="LogExpander" Grid.Row="6" Margin="{StaticResource CardMargin}" IsExpanded="False"
                   Background="#F7F9FC" BorderBrush="#DCE3EB" BorderThickness="1">
             <Expander.HeaderTemplate>
                 <!-- HeaderTemplateの直下はExpanderの内部ContentPresenterがHorizontalContentAlignment=Stretch

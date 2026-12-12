@@ -6,7 +6,8 @@
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:loc="clr-namespace:Purge.UI.Localization"
         mc:Ignorable="d"
-        Title="{loc:Loc Win_BugReport}" Height="650" Width="760"
+        Title="{loc:Loc Win_BugReport}" Height="650" Width="760" MinWidth="560" MinHeight="480"
+        Icon="app.ico"
         ExtendsContentIntoTitleBar="True" WindowStartupLocation="CenterOwner">
     <Grid>
         <Grid.RowDefinitions>
@@ -23,30 +24,30 @@
                             Title="{loc:Loc Bug_InfoTitle}"
                             Message="{loc:Loc Bug_InfoMessage}"/>
 
-                <TextBlock Text="{loc:Loc Bug_TypeLabel}" FontWeight="Bold" Margin="0,14,0,4"/>
+                <TextBlock Text="{loc:Loc Bug_TypeLabel}" Style="{StaticResource FormLabel}"/>
                 <ComboBox x:Name="ReportTypeComboBox" SelectedIndex="0" Width="180" HorizontalAlignment="Left">
                     <ComboBoxItem Content="{loc:Loc Bug_TypeBug}"/>
                     <ComboBoxItem Content="{loc:Loc Bug_TypeFeature}"/>
                 </ComboBox>
 
-                <TextBlock Text="{loc:Loc Bug_SummaryLabel}" FontWeight="Bold" Margin="0,14,0,4"/>
+                <TextBlock Text="{loc:Loc Bug_SummaryLabel}" Style="{StaticResource FormLabel}"/>
                 <TextBox x:Name="SummaryText" MinHeight="32" ToolTip="{loc:Loc Bug_SummaryTip}"/>
 
-                <TextBlock Text="{loc:Loc Bug_StepsLabel}" FontWeight="Bold" Margin="0,12,0,4"/>
+                <TextBlock Text="{loc:Loc Bug_StepsLabel}" Style="{StaticResource FormLabel}"/>
                 <TextBox x:Name="StepsText" MinHeight="70" AcceptsReturn="True" TextWrapping="Wrap"
                          VerticalScrollBarVisibility="Auto" ToolTip="{loc:Loc Bug_StepsTip}"/>
 
-                <TextBlock Text="{loc:Loc Bug_ExpectedLabel}" FontWeight="Bold" Margin="0,12,0,4"/>
+                <TextBlock Text="{loc:Loc Bug_ExpectedLabel}" Style="{StaticResource FormLabel}"/>
                 <TextBox x:Name="ExpectedText" MinHeight="55" AcceptsReturn="True" TextWrapping="Wrap"
                          VerticalScrollBarVisibility="Auto"/>
 
-                <TextBlock Text="{loc:Loc Bug_ActualLabel}" FontWeight="Bold" Margin="0,12,0,4"/>
+                <TextBlock Text="{loc:Loc Bug_ActualLabel}" Style="{StaticResource FormLabel}"/>
                 <TextBox x:Name="ActualText" MinHeight="75" AcceptsReturn="True" TextWrapping="Wrap"
                          VerticalScrollBarVisibility="Auto"/>
 
-                <CheckBox x:Name="IncludeLogCheckBox" Content="{loc:Loc Bug_IncludeLog}" IsChecked="True" Margin="0,14,0,0"/>
+                <CheckBox x:Name="IncludeLogCheckBox" Content="{loc:Loc Bug_IncludeLog}" IsChecked="True" Margin="0,12,0,0"/>
 
-                <TextBlock Text="{loc:Loc Bug_ScreenshotLabel}" FontWeight="Bold" Margin="0,14,0,4"/>
+                <TextBlock Text="{loc:Loc Bug_ScreenshotLabel}" Style="{StaticResource FormLabel}"/>
                 <StackPanel Orientation="Horizontal">
                     <ui:Button x:Name="AttachScreenshotButton" Content="{loc:Loc Bug_AttachButton}"
                                Icon="{ui:SymbolIcon Image24}" Click="AttachScreenshotButton_Click"/>
@@ -56,10 +57,10 @@
             </StackPanel>
         </ScrollViewer>
 
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="14,0,14,14">
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="{StaticResource FooterMargin}">
             <ui:Button Content="{loc:Loc Common_ReportOnGitHub}" Icon="{ui:SymbolIcon Bug24}" Appearance="Primary"
                        Click="ReportButton_Click"/>
-            <ui:Button Content="{loc:Loc Common_Close}" Margin="8,0,0,0" Click="CloseButton_Click"/>
+            <ui:Button Content="{loc:Loc Common_Close}" Margin="{StaticResource ButtonGapMargin}" Click="CloseButton_Click"/>
         </StackPanel>
     </Grid>
 </ui:FluentWindow>

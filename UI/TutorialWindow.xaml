@@ -22,7 +22,7 @@
             <TextBlock Text="{loc:Loc Tutorial_Body}" TextWrapping="Wrap" FontSize="13" LineHeight="22"/>
         </ScrollViewer>
 
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="14,0,14,14">
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="{StaticResource FooterMargin}">
             <ui:Button Content="{loc:Loc Common_Close}" Appearance="Primary" Click="CloseButton_Click"/>
         </StackPanel>
     </Grid>

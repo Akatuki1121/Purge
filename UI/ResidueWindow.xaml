@@ -20,19 +20,19 @@
 
         <ui:TitleBar Grid.Row="0" Title="{loc:Loc Win_Residue}" Margin="{StaticResource TitleBarResizeGapMargin}"/>
 
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="14,10,14,8">
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="{StaticResource HeaderMargin}">
             <TextBlock x:Name="TitleText" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
             <TextBlock Text="{loc:Loc Residue_Hint}" FontSize="11" Foreground="Gray"
                        Margin="12,0,0,0" VerticalAlignment="Center"/>
-            <ComboBox x:Name="CategoryFilterComboBox" Margin="16,0,0,0" MinWidth="140"
+            <ComboBox x:Name="CategoryFilterComboBox" Margin="{StaticResource GroupGapMargin}" MinWidth="140"
                       VerticalAlignment="Center" SelectionChanged="CategoryFilterComboBox_SelectionChanged"/>
-            <ui:Button x:Name="SelectAllButton" Content="{loc:Loc Btn_SelectAll}" Margin="8,0,0,0" Click="SelectAllButton_Click"/>
-            <ui:Button x:Name="DeselectAllButton" Content="{loc:Loc Btn_DeselectAll}" Margin="8,0,0,0" Click="DeselectAllButton_Click"/>
-            <ui:Button x:Name="RescanButton" Content="{loc:Loc Btn_Rescan}" Margin="8,0,0,0" Click="RescanButton_Click"/>
+            <ui:Button x:Name="SelectAllButton" Content="{loc:Loc Btn_SelectAll}" Margin="{StaticResource ButtonGapMargin}" Click="SelectAllButton_Click"/>
+            <ui:Button x:Name="DeselectAllButton" Content="{loc:Loc Btn_DeselectAll}" Margin="{StaticResource ButtonGapMargin}" Click="DeselectAllButton_Click"/>
+            <ui:Button x:Name="RescanButton" Content="{loc:Loc Btn_Rescan}" Margin="{StaticResource ButtonGapMargin}" Click="RescanButton_Click"/>
         </StackPanel>
 
         <Grid Grid.Row="2">
-            <ui:Card Margin="14,0,14,10" Padding="0">
+            <ui:Card Margin="{StaticResource CardMargin}" Padding="0">
                 <ListView x:Name="ResidueListView" SelectionMode="Extended" BorderThickness="0" Background="Transparent"
                           VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
                           VirtualizingPanel.IsVirtualizingWhenGrouping="True"
@@ -62,11 +62,11 @@
                     </ListView.View>
                 </ListView>
             </ui:Card>
-            <TextBlock x:Name="EmptyText" Text="{loc:Loc Residue_Empty}" FontSize="15" FontWeight="Bold"
+            <TextBlock x:Name="EmptyText" Text="{loc:Loc Residue_Empty}" FontSize="14" FontWeight="Bold"
                        HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
         </Grid>
 
-        <ui:Card Grid.Row="3" Margin="14,0,14,14" Padding="14,10">
+        <ui:Card Grid.Row="3" Margin="{StaticResource FooterMargin}" Padding="{StaticResource FooterCardPadding}">
             <StackPanel>
                 <TextBlock x:Name="ResultText" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="Collapsed"/>
                 <Grid>
@@ -78,12 +78,12 @@
                     <ui:Button x:Name="DeleteButton" Content="{loc:Loc Btn_DeleteSelected}" Style="{StaticResource DangerButtonReadable}"
                                Icon="{ui:SymbolIcon Delete24}" Click="DeleteButton_Click"/>
                     <ui:Button x:Name="UndoButton" Content="{loc:Loc Btn_UndoDelete}" Icon="{ui:SymbolIcon ArrowUndo24}"
-                               Margin="12,0,0,0" Visibility="Collapsed" Click="UndoButton_Click"/>
+                               Margin="{StaticResource ButtonGapMargin}" Visibility="Collapsed" Click="UndoButton_Click"/>
                     <ui:Button x:Name="ExportButton" Content="{loc:Loc Btn_ExportPro}" Icon="{ui:SymbolIcon ArrowDownload24}"
-                               Margin="12,0,0,0" Click="ExportButton_Click"/>
+                               Margin="{StaticResource ButtonGapMargin}" Click="ExportButton_Click"/>
                 </WrapPanel>
                 <ui:Button Grid.Column="1" x:Name="CloseButton" Content="{loc:Loc Common_Close}"
-                           Margin="16,0,0,0" VerticalAlignment="Center" Click="CloseButton_Click"/>
+                           Margin="{StaticResource GroupGapMargin}" VerticalAlignment="Center" Click="CloseButton_Click"/>
                 </Grid>
             </StackPanel>
         </ui:Card>

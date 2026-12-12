@@ -6,7 +6,8 @@
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:loc="clr-namespace:Purge.UI.Localization"
         mc:Ignorable="d"
-        Title="{loc:Loc Win_Crash}" Height="520" Width="700"
+        Title="{loc:Loc Win_Crash}" Height="520" Width="700" MinWidth="520" MinHeight="400"
+        Icon="app.ico"
         ExtendsContentIntoTitleBar="True" WindowStartupLocation="CenterScreen">
     <Grid>
         <Grid.RowDefinitions>
@@ -18,22 +19,22 @@
 
         <ui:TitleBar Grid.Row="0" Title="{loc:Loc Win_Crash}" Margin="{StaticResource TitleBarResizeGapMargin}"/>
 
-        <ui:InfoBar Grid.Row="1" Margin="14,10,14,8" IsOpen="True" IsClosable="False" Severity="Error"
+        <ui:InfoBar Grid.Row="1" Margin="{StaticResource HeaderMargin}" IsOpen="True" IsClosable="False" Severity="Error"
                     Title="{loc:Loc Crash_InfoTitle}"
                     Message="{loc:Loc Crash_InfoMessage}"/>
 
-        <ui:Card Grid.Row="2" Margin="14,0,14,10" Padding="0">
+        <ui:Card Grid.Row="2" Margin="{StaticResource CardMargin}" Padding="0">
             <TextBox x:Name="ReportText" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
                      FontFamily="Cascadia Mono, Consolas" FontSize="11" BorderThickness="0" Background="Transparent"
                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
         </ui:Card>
 
-        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="14,0,14,14">
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="{StaticResource FooterMargin}">
             <ui:Button x:Name="ReportOnGitHubButton" Content="{loc:Loc Common_ReportOnGitHub}" Icon="{ui:SymbolIcon Bug24}"
                        Appearance="Primary" Click="ReportOnGitHubButton_Click"/>
             <ui:Button x:Name="CopyButton" Content="{loc:Loc Common_Copy}" Icon="{ui:SymbolIcon Copy24}"
-                       Margin="8,0,0,0" Click="CopyButton_Click"/>
-            <ui:Button x:Name="CloseButton" Content="{loc:Loc Common_Close}" Margin="8,0,0,0" Click="CloseButton_Click"/>
+                       Margin="{StaticResource ButtonGapMargin}" Click="CopyButton_Click"/>
+            <ui:Button x:Name="CloseButton" Content="{loc:Loc Common_Close}" Margin="{StaticResource ButtonGapMargin}" Click="CloseButton_Click"/>
         </StackPanel>
     </Grid>
 </ui:FluentWindow>
