@@ -72,3 +72,8 @@ Thumbs.db
 *.private.xml
 # 開発版(Debugビルド)のコピー先
 dist/
+
+# ローカルの生成物・作業メモ(コミットしない)
+releases/
+docs/
+LicenseKeyIssuer/public_key.xml
