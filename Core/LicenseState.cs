@@ -41,6 +41,18 @@ namespace Purge
             OpenUrl(PurchaseUrl);
         }
 
+        // 特定商取引法に基づく表記(GitHubリポジトリ内のページ)。
+        public const string LegalNoticeUrl =
+            "https://github.com/Akatuki1121/Purge/blob/main/%E7%89%B9%E5%AE%9A%E5%95%86%E5%8F%96%E5%BC%95%E6%B3%95%E3%81%AB%E5%9F%BA%E3%81%A5%E3%81%8F%E8%A1%A8%E8%A8%98.md";
+
+        /// <summary>
+        /// 特定商取引法に基づく表記のページ(既定ブラウザ)を開く。
+        /// </summary>
+        public static void OpenLegalNoticePage()
+        {
+            OpenUrl(LegalNoticeUrl);
+        }
+
         /// <summary>
         /// 任意のURLをexplorer.exe経由で開く。理由はOpenPurchasePageのコメントを参照
         /// (管理者権限で実行中のプロセスから直接Process.Startするとブラウザが起動しないUIPI問題の回避)。

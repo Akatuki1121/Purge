@@ -6,7 +6,7 @@
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:loc="clr-namespace:Purge.UI.Localization"
         mc:Ignorable="d"
-        Title="{loc:Loc Win_License}" Height="380" Width="560"
+        Title="{loc:Loc Win_License}" Height="440" Width="560"
         ExtendsContentIntoTitleBar="True" WindowStartupLocation="CenterOwner">
     <Grid>
         <Grid.RowDefinitions>
@@ -30,6 +30,16 @@
 
             <TextBlock x:Name="LicenseDetailText" Margin="0,12,0,0" TextWrapping="Wrap"
                        Foreground="Gray" FontSize="12"/>
+
+            <StackPanel x:Name="PurchaseNoticePanel" Margin="0,12,0,0">
+                <TextBlock Text="{loc:Loc Lic_PriceNotice}" TextWrapping="Wrap"
+                           Foreground="Gray" FontSize="12"/>
+                <TextBlock Margin="0,4,0,0" FontSize="12">
+                    <Hyperlink Click="LegalNoticeLink_Click">
+                        <Run Text="{loc:Loc Lic_LegalNoticeLink}"/>
+                    </Hyperlink>
+                </TextBlock>
+            </StackPanel>
         </StackPanel>
 
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="14,0,14,14">
