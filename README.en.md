@@ -69,6 +69,10 @@ The Pro edition adds the following:
 You can purchase and activate a license from the "Upgrade to Pro" button in the app,
 or from "More" → "License activation (Pro)".
 
+The price is ¥2,980 (tax included, one-time purchase). Due to the nature of digital content,
+purchases cannot be refunded after payment is complete.
+See the [legal notice under Japan's Act on Specified Commercial Transactions](./特定商取引法に基づく表記.md) (in Japanese) for the full terms of sale.
+
 ## System requirements
 
 - Windows 10 / 11 (64-bit)
