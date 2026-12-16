@@ -45,7 +45,7 @@ namespace Purge.UI
         }
 
         /// <summary>
-        /// キー入力欄・有効化・購入ボタンは無料版のときだけ表示する(#95)。
+        /// キー入力欄・有効化・購入ボタンと購入条件の案内は無料版のときだけ表示する(#95)。
         /// Pro有効時は状態表示と「ライセンスを解除」だけにする。
         /// </summary>
         private void SetKeyEntryVisible(bool visible)
@@ -55,6 +55,7 @@ namespace Purge.UI
             LicenseKeyTextBox.Visibility = v;
             ActivateButton.Visibility = v;
             PurchaseButton.Visibility = v;
+            PurchaseNoticePanel.Visibility = v;
         }
 
         private void ActivateButton_Click(object sender, RoutedEventArgs e)
@@ -124,6 +125,22 @@ namespace Purge.UI
             catch (System.Exception ex)
             {
                 MessageBox.Show($"購入ページを開けませんでした。\n{ex.Message}",
+                    Loc.T("Common_Error"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        /// <summary>
+        /// 特定商取引法に基づく表記のページを既定ブラウザで開く。
+        /// </summary>
+        private void LegalNoticeLink_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                LicenseState.OpenLegalNoticePage();
+            }
+            catch (System.Exception ex)
+            {
+                MessageBox.Show(Loc.F("Msg_LegalNoticeOpenFailed", ex.Message),
                     Loc.T("Common_Error"), MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
