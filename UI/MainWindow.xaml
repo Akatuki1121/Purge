@@ -55,53 +55,75 @@
 
         <Border Grid.Row="1" Background="{StaticResource PurgeSurfaceBrush}" BorderBrush="{StaticResource PurgeBorderBrush}" BorderThickness="0,0,0,1"
                 Padding="16,8">
+            <!-- 上部は日英とも1段に収まらないため、左端と右端をそろえた2段にする。
+                 折り返すボタン群は、群に-8、部品に8の余白を持たせて、
+                 折れた段の左端も画面縁16にそろえる。 -->
             <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <WrapPanel Grid.Column="0" Orientation="Horizontal">
-                    <ui:Button Content="{loc:Loc Btn_Reload}" Icon="{ui:SymbolIcon ArrowSync24}"
-                               Click="RefreshButton_Click"/>
-                    <ui:Button Content="{loc:Loc Btn_Feedback}" Icon="{ui:SymbolIcon Bug24}"
-                               Margin="8,0,0,0" Click="ReportBugMenuItem_Click"/>
-                    <ui:Button Content="{loc:Loc Btn_FindOrphans}" Icon="{ui:SymbolIcon Search24}"
-                               Margin="8,0,0,0" Click="ScanOrphanButton_Click"
-                               ToolTip="{loc:Loc Tip_FindOrphans}"/>
-                </WrapPanel>
-                <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,8,0"
-                           ToolTip="{loc:Loc Tip_ScanStatus}">
-                    <ui:SymbolIcon Symbol="ArrowSync24" FontSize="16" Foreground="{StaticResource PurgeSubTextBrush}"/>
-                    <TextBlock x:Name="ScanStatusText" Text="{loc:Loc Scan_Idle}" Margin="8,0,8,0" Foreground="{StaticResource PurgeSubTextBrush}"
-                               FontSize="12" VerticalAlignment="Center"/>
-                    <ui:Button x:Name="CancelScanButton" Content="{loc:Loc Btn_Cancel}" Appearance="Secondary"
-                               Visibility="Collapsed" Click="CancelScanButton_Click"/>
-                    <ui:Button x:Name="CheckUpdateButton" Content="{loc:Loc Btn_CheckUpdate}" Icon="{ui:SymbolIcon ArrowDownload24}"
-                               Margin="8,0,0,0" Click="CheckUpdateButton_Click"/>
-                    <ui:Button x:Name="ProUpgradeButton" Content="{loc:Loc Btn_UpgradePro}" Appearance="Primary"
-                               Icon="{ui:SymbolIcon Star24}" Margin="8,0,0,0" Click="ProUpgradeButton_Click"/>
-                </WrapPanel>
-                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Menu Background="Transparent" Padding="4,0" VerticalAlignment="Center">
-                        <MenuItem Header="{loc:Loc Menu_Language}">
-                            <MenuItem x:Name="LanguageAutoMenuItem" Header="{loc:Loc Menu_LanguageAuto}" IsCheckable="True" Click="LanguageAutoMenuItem_Click"/>
-                            <MenuItem x:Name="LanguageJapaneseMenuItem" Header="日本語" IsCheckable="True" Click="LanguageJapaneseMenuItem_Click"/>
-                            <MenuItem x:Name="LanguageEnglishMenuItem" Header="English" IsCheckable="True" Click="LanguageEnglishMenuItem_Click"/>
-                        </MenuItem>
-                    </Menu>
-                    <Menu Background="Transparent" Padding="4,0" VerticalAlignment="Center">
-                        <MenuItem Header="{loc:Loc Menu_More}">
-                            <MenuItem Header="{loc:Loc Menu_Tutorial}" Click="TutorialMenuItem_Click"/>
-                            <MenuItem Header="{loc:Loc Menu_Restore}" Click="RestoreBackupMenuItem_Click"/>
-                            <MenuItem Header="{loc:Loc Title_About}" Click="AboutMenuItem_Click"/>
-                            <Separator/>
-                            <MenuItem Header="{loc:Loc Menu_SelfUninstall}" Click="SelfUninstallButton_Click"/>
-                            <Separator/>
-                            <MenuItem Header="{loc:Loc Menu_Exit}" Click="ExitMenuItem_Click"/>
-                        </MenuItem>
-                    </Menu>
-                </StackPanel>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <WrapPanel Grid.Column="0" Orientation="Horizontal" Margin="-8,-8,0,0">
+                        <ui:Button Content="{loc:Loc Btn_Reload}" Icon="{ui:SymbolIcon ArrowSync24}"
+                                   Margin="8,8,0,0" Click="RefreshButton_Click"/>
+                        <ui:Button Content="{loc:Loc Btn_Feedback}" Icon="{ui:SymbolIcon Bug24}"
+                                   Margin="8,8,0,0" Click="ReportBugMenuItem_Click"/>
+                        <ui:Button Content="{loc:Loc Btn_FindOrphans}" Icon="{ui:SymbolIcon Search24}"
+                                   Margin="8,8,0,0" Click="ScanOrphanButton_Click"
+                                   ToolTip="{loc:Loc Tip_FindOrphans}"/>
+                    </WrapPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="12,0,0,0">
+                        <Menu Background="Transparent" Padding="4,0" VerticalAlignment="Center">
+                            <MenuItem Header="{loc:Loc Menu_Language}">
+                                <MenuItem x:Name="LanguageAutoMenuItem" Header="{loc:Loc Menu_LanguageAuto}" IsCheckable="True" Click="LanguageAutoMenuItem_Click"/>
+                                <MenuItem x:Name="LanguageJapaneseMenuItem" Header="日本語" IsCheckable="True" Click="LanguageJapaneseMenuItem_Click"/>
+                                <MenuItem x:Name="LanguageEnglishMenuItem" Header="English" IsCheckable="True" Click="LanguageEnglishMenuItem_Click"/>
+                            </MenuItem>
+                        </Menu>
+                        <Menu Background="Transparent" Padding="4,0" VerticalAlignment="Center">
+                            <MenuItem Header="{loc:Loc Menu_More}">
+                                <MenuItem Header="{loc:Loc Menu_Tutorial}" Click="TutorialMenuItem_Click"/>
+                                <MenuItem Header="{loc:Loc Menu_Restore}" Click="RestoreBackupMenuItem_Click"/>
+                                <MenuItem Header="{loc:Loc Title_About}" Click="AboutMenuItem_Click"/>
+                                <Separator/>
+                                <MenuItem Header="{loc:Loc Menu_SelfUninstall}" Click="SelfUninstallButton_Click"/>
+                                <Separator/>
+                                <MenuItem Header="{loc:Loc Menu_Exit}" Click="ExitMenuItem_Click"/>
+                            </MenuItem>
+                        </Menu>
+                    </StackPanel>
+                </Grid>
+                <Grid Grid.Row="1" Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid Grid.Column="0" VerticalAlignment="Center" ToolTip="{loc:Loc Tip_ScanStatus}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <ui:SymbolIcon Grid.Column="0" Symbol="ArrowSync24" FontSize="16"
+                                       Foreground="{StaticResource PurgeSubTextBrush}" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="ScanStatusText" Grid.Column="1" Text="{loc:Loc Scan_Idle}" Margin="8,0,0,0"
+                                   Foreground="{StaticResource PurgeSubTextBrush}" FontSize="12"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        <ui:Button x:Name="CancelScanButton" Grid.Column="2" Content="{loc:Loc Btn_Cancel}" Appearance="Secondary"
+                                   Margin="8,0,0,0" Visibility="Collapsed" Click="CancelScanButton_Click"/>
+                    </Grid>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                        <ui:Button x:Name="CheckUpdateButton" Content="{loc:Loc Btn_CheckUpdate}" Icon="{ui:SymbolIcon ArrowDownload24}"
+                                   Click="CheckUpdateButton_Click"/>
+                        <ui:Button x:Name="ProUpgradeButton" Content="{loc:Loc Btn_UpgradePro}" Appearance="Primary"
+                                   Icon="{ui:SymbolIcon Star24}" Margin="8,0,0,0" Click="ProUpgradeButton_Click"/>
+                    </StackPanel>
+                </Grid>
             </Grid>
         </Border>
 
@@ -211,13 +233,14 @@
             <StackPanel>
 
                 <!-- 通常操作: アンインストール(単体が基本、複数選択時のみ一括ボタンが現れる) -->
-                <WrapPanel Orientation="Horizontal">
-                    <ui:SymbolIcon Symbol="Delete24" FontSize="16" Margin="0,0,8,0" Foreground="{StaticResource PurgeSubTextBrush}"/>
+                <WrapPanel Orientation="Horizontal" Margin="-8,-8,0,0">
+                    <ui:SymbolIcon Symbol="Delete24" FontSize="16" Margin="8,8,0,0" VerticalAlignment="Center"
+                                   Foreground="{StaticResource PurgeSubTextBrush}"/>
                     <ui:Button x:Name="UninstallButton" Content="{loc:Loc Btn_Uninstall}"
-                               Appearance="Primary" Icon="{ui:SymbolIcon Delete24}"
+                               Appearance="Primary" Icon="{ui:SymbolIcon Delete24}" Margin="8,8,0,0"
                                Click="UninstallButton_Click"/>
                     <ui:Button x:Name="BatchUninstallButton" Content="{loc:Loc Btn_BatchUninstallPro}"
-                               Icon="{ui:SymbolIcon Apps24}" Margin="8,0,0,0" Click="BatchUninstallButton_Click"
+                               Icon="{ui:SymbolIcon Apps24}" Margin="8,8,0,0" Click="BatchUninstallButton_Click"
                                Visibility="Collapsed"/>
                 </WrapPanel>
 

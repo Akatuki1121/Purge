@@ -1,4 +1,4 @@
-<ui:FluentWindow x:Class="Purge.UI.OrphanWindow"
+﻿<ui:FluentWindow x:Class="Purge.UI.OrphanWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -25,14 +25,15 @@
                     Title="{loc:Loc Orphan_InfoTitle}"
                     Message="{loc:Loc Orphan_InfoMessage}"/>
 
-        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="16,12,16,8">
-            <TextBlock x:Name="TitleText" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+        <!-- 折り返しても左端が画面縁16にそろうよう、群に-8、部品に8の余白を持たせる -->
+        <WrapPanel Grid.Row="2" Orientation="Horizontal" Margin="8,4,16,8">
+            <TextBlock x:Name="TitleText" FontSize="16" FontWeight="Bold" Margin="8,8,0,0" VerticalAlignment="Center"/>
             <TextBlock Text="{loc:Loc Orphan_Hint}" FontSize="11" Foreground="Gray"
-                       Margin="12,0,0,0" VerticalAlignment="Center"/>
-            <ui:Button x:Name="SelectAllButton" Content="{loc:Loc Btn_SelectAll}" Margin="12,0,0,0" Click="SelectAllButton_Click"/>
-            <ui:Button x:Name="DeselectAllButton" Content="{loc:Loc Btn_DeselectAll}" Margin="8,0,0,0" Click="DeselectAllButton_Click"/>
-            <ui:Button x:Name="RescanButton" Content="{loc:Loc Btn_Rescan}" Margin="8,0,0,0" Click="RescanButton_Click"/>
-        </StackPanel>
+                       Margin="8,8,0,0" VerticalAlignment="Center"/>
+            <ui:Button x:Name="SelectAllButton" Content="{loc:Loc Btn_SelectAll}" Margin="8,8,0,0" Click="SelectAllButton_Click"/>
+            <ui:Button x:Name="DeselectAllButton" Content="{loc:Loc Btn_DeselectAll}" Margin="8,8,0,0" Click="DeselectAllButton_Click"/>
+            <ui:Button x:Name="RescanButton" Content="{loc:Loc Btn_Rescan}" Margin="8,8,0,0" Click="RescanButton_Click"/>
+        </WrapPanel>
 
         <Grid Grid.Row="3">
             <!-- Cardは既定で中身を中央に寄せるため、一覧が領域いっぱいに広がるよう明示する。
@@ -101,20 +102,20 @@
 
         <ui:Card Grid.Row="4" Margin="16,0,16,16" Padding="16,12">
             <StackPanel>
-                <TextBlock x:Name="ResultText" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="Collapsed"/>
-                <WrapPanel Orientation="Horizontal">
+                <TextBlock x:Name="ResultText" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed"/>
+                <WrapPanel Orientation="Horizontal" Margin="-8,-8,0,0">
                     <ui:Button x:Name="OpenFolderButton" Content="{loc:Loc Btn_OpenInExplorer}"
-                               Icon="{ui:SymbolIcon FolderOpen24}" Click="OpenFolderButton_Click"/>
+                               Icon="{ui:SymbolIcon FolderOpen24}" Margin="8,8,0,0" Click="OpenFolderButton_Click"/>
                     <ui:Button x:Name="ExcludeButton" Content="{loc:Loc Btn_ExcludeForever}"
-                               Icon="{ui:SymbolIcon EyeOff24}" Margin="8,0,0,0" Click="ExcludeButton_Click"/>
+                               Icon="{ui:SymbolIcon EyeOff24}" Margin="8,8,0,0" Click="ExcludeButton_Click"/>
                     <ui:Button x:Name="DeleteButton" Content="{loc:Loc Btn_DeleteSelected}" Style="{StaticResource DangerButtonReadable}"
-                               Icon="{ui:SymbolIcon Delete24}" Margin="8,0,0,0" Click="DeleteButton_Click"/>
+                               Icon="{ui:SymbolIcon Delete24}" Margin="8,8,0,0" Click="DeleteButton_Click"/>
                     <ui:Button x:Name="UndoButton" Content="{loc:Loc Btn_UndoDelete}" Icon="{ui:SymbolIcon ArrowUndo24}"
-                               Margin="8,0,0,0" Visibility="Collapsed" Click="UndoButton_Click"/>
+                               Margin="8,8,0,0" Visibility="Collapsed" Click="UndoButton_Click"/>
                     <ui:Button x:Name="ExportButton" Content="{loc:Loc Btn_ExportPro}" Icon="{ui:SymbolIcon ArrowDownload24}"
-                               Margin="8,0,0,0" Click="ExportButton_Click"/>
+                               Margin="8,8,0,0" Click="ExportButton_Click"/>
                     <ui:Button x:Name="CloseButton" Content="{loc:Loc Common_Close}"
-                               Margin="8,0,0,0" Click="CloseButton_Click"/>
+                               Margin="8,8,0,0" Click="CloseButton_Click"/>
                 </WrapPanel>
             </StackPanel>
         </ui:Card>

@@ -20,16 +20,17 @@
 
         <ui:TitleBar Grid.Row="0" Title="{loc:Loc Win_Residue}" Margin="{StaticResource TitleBarResizeGapMargin}"/>
 
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="{StaticResource PageMargin}">
-            <TextBlock x:Name="TitleText" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        <!-- 折り返しても左端が画面縁16にそろうよう、群に-8、部品に8の余白を持たせる -->
+        <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="8,4,16,8">
+            <TextBlock x:Name="TitleText" FontSize="16" FontWeight="SemiBold" Margin="8,8,0,0" VerticalAlignment="Center"/>
             <TextBlock Text="{loc:Loc Residue_Hint}" FontSize="12" Foreground="{StaticResource PurgeSubTextBrush}"
-                       Margin="12,0,0,0" VerticalAlignment="Center"/>
-            <ComboBox x:Name="CategoryFilterComboBox" Margin="12,0,0,0" MinWidth="140"
+                       Margin="8,8,0,0" VerticalAlignment="Center"/>
+            <ComboBox x:Name="CategoryFilterComboBox" Margin="8,8,0,0" MinWidth="140"
                       VerticalAlignment="Center" SelectionChanged="CategoryFilterComboBox_SelectionChanged"/>
-            <ui:Button x:Name="SelectAllButton" Content="{loc:Loc Btn_SelectAll}" Margin="8,0,0,0" Click="SelectAllButton_Click"/>
-            <ui:Button x:Name="DeselectAllButton" Content="{loc:Loc Btn_DeselectAll}" Margin="8,0,0,0" Click="DeselectAllButton_Click"/>
-            <ui:Button x:Name="RescanButton" Content="{loc:Loc Btn_Rescan}" Margin="8,0,0,0" Click="RescanButton_Click"/>
-        </StackPanel>
+            <ui:Button x:Name="SelectAllButton" Content="{loc:Loc Btn_SelectAll}" Margin="8,8,0,0" Click="SelectAllButton_Click"/>
+            <ui:Button x:Name="DeselectAllButton" Content="{loc:Loc Btn_DeselectAll}" Margin="8,8,0,0" Click="DeselectAllButton_Click"/>
+            <ui:Button x:Name="RescanButton" Content="{loc:Loc Btn_Rescan}" Margin="8,8,0,0" Click="RescanButton_Click"/>
+        </WrapPanel>
 
         <Grid Grid.Row="2">
             <!-- Cardは既定で中身を中央に寄せるため、一覧が領域いっぱいに広がるよう明示する。
@@ -75,15 +76,15 @@
 
         <ui:Card Grid.Row="3" Margin="{StaticResource PageBottomMargin}" Padding="16,12">
             <StackPanel>
-                <TextBlock x:Name="ResultText" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="Collapsed"/>
-                <WrapPanel Orientation="Horizontal">
+                <TextBlock x:Name="ResultText" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed"/>
+                <WrapPanel Orientation="Horizontal" Margin="-8,-8,0,0">
                     <ui:Button x:Name="DeleteButton" Content="{loc:Loc Btn_DeleteSelected}" Style="{StaticResource DangerButtonReadable}"
-                               Icon="{ui:SymbolIcon Delete24}" Click="DeleteButton_Click"/>
+                               Icon="{ui:SymbolIcon Delete24}" Margin="8,8,0,0" Click="DeleteButton_Click"/>
                     <ui:Button x:Name="UndoButton" Content="{loc:Loc Btn_UndoDelete}" Icon="{ui:SymbolIcon ArrowUndo24}"
-                               Margin="8,0,0,0" Visibility="Collapsed" Click="UndoButton_Click"/>
+                               Margin="8,8,0,0" Visibility="Collapsed" Click="UndoButton_Click"/>
                     <ui:Button x:Name="ExportButton" Content="{loc:Loc Btn_ExportPro}" Icon="{ui:SymbolIcon ArrowDownload24}"
-                               Margin="8,0,0,0" Click="ExportButton_Click"/>
-                    <ui:Button Content="{loc:Loc Common_Close}" Margin="8,0,0,0" Click="CloseButton_Click"/>
+                               Margin="8,8,0,0" Click="ExportButton_Click"/>
+                    <ui:Button Content="{loc:Loc Common_Close}" Margin="8,8,0,0" Click="CloseButton_Click"/>
                 </WrapPanel>
             </StackPanel>
         </ui:Card>
