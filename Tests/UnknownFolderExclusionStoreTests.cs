@@ -2,7 +2,7 @@ using Purge;
 
 namespace Purge.Tests;
 
-public class OrphanExclusionStoreTests
+public class UnknownFolderExclusionStoreTests
 {
     [Fact]
     public void 除外パスを保存して別インスタンスで読み込める()
@@ -10,10 +10,10 @@ public class OrphanExclusionStoreTests
         var filePath = Path.Combine(Path.GetTempPath(), $"Purge_exclusions_{Guid.NewGuid():N}.json");
         try
         {
-            var store = new OrphanExclusionStore(filePath);
+            var store = new UnknownFolderExclusionStore(filePath);
             store.Add([@"C:\Program Files\Example"]);
 
-            var reloaded = new OrphanExclusionStore(filePath);
+            var reloaded = new UnknownFolderExclusionStore(filePath);
             Assert.True(reloaded.Contains(@"c:\program files\example\"));
         }
         finally
@@ -28,7 +28,7 @@ public class OrphanExclusionStoreTests
         var filePath = Path.Combine(Path.GetTempPath(), $"Purge_exclusions_{Guid.NewGuid():N}.json");
         try
         {
-            var store = new OrphanExclusionStore(filePath);
+            var store = new UnknownFolderExclusionStore(filePath);
             store.Add([@"C:\Example", @"c:\example"]);
 
             Assert.Single(store.GetAll());

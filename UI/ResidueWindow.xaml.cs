@@ -65,6 +65,7 @@ namespace Purge.UI
 
             RescanButton.IsEnabled = _rescanFunc != null;
             BuildItems(residueItems);
+            InitializeSafeMode();
         }
 
         /// <summary>
@@ -178,6 +179,45 @@ namespace Purge.UI
             }
         }
 
+        private bool IsSafeMode => DryRunToggle.IsChecked == true;
+
+        private void InitializeSafeMode()
+        {
+            // 最後に使ったモードを引き継ぐ。保存が無い初めての起動は安全モードから始める。
+            // 保存先は %LocalAppData%\Purge\settings.json で、MSIの更新後も消えない。
+            DryRunToggle.IsChecked = SafeModeSettingsStore.Load();
+            UpdateSafeModeBadge();
+        }
+
+        private void DryRunToggle_Changed(object sender, RoutedEventArgs e)
+        {
+            // XAMLのIsChecked="True"でInitializeComponent()中に発火する分は、部品がまだ無いため抜ける。
+            // ここで保存すると、保存済みの実行モードを安全モードで上書きしてしまう。
+            if (DryRunStatusBadge == null || DryRunStatusText == null)
+            {
+                return;
+            }
+
+            SafeModeSettingsStore.Save(IsSafeMode);
+            UpdateSafeModeBadge();
+        }
+
+        private void UpdateSafeModeBadge()
+        {
+            if (DryRunStatusBadge == null || DryRunStatusText == null)
+            {
+                return;
+            }
+
+            DryRunStatusBadge.Background = new System.Windows.Media.SolidColorBrush(
+                (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(
+                    IsSafeMode ? "#E6F4EA" : "#FDECEA"));
+            DryRunStatusText.Text = Loc.T(IsSafeMode ? "Badge_Safe" : "Badge_Live");
+            DryRunStatusText.Foreground = new System.Windows.Media.SolidColorBrush(
+                (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(
+                    IsSafeMode ? "#1E7B34" : "#C62828"));
+        }
+
         private void DeselectAllButton_Click(object sender, RoutedEventArgs e)
         {
             foreach (var item in _items.Where(MatchesFilter))
@@ -201,28 +241,33 @@ namespace Purge.UI
                 return;
             }
 
-            // 削除前の確認は挟まない。その代わり、控え(バックアップ)を必ず作り、
-            // 削除直後に「戻す」から復元できるようにする。
-            string manifestPath;
-            try
+            bool dryRun = IsSafeMode;
+
+            // 削除前の確認は挟まない。その代わり、実際に消す場合は控え(バックアップ)を必ず作り、
+            // 削除直後に「戻す」から復元できるようにする。安全モードでは控えも作らない。
+            if (!dryRun)
             {
-                manifestPath = _backupWriter.Write(selected.Select(item => item.Item).ToList());
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(Loc.F("Msg_PreBackupFailed", ex.Message),
-                    Loc.T("Common_BackupFailed"), MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
+                string manifestPath;
+                try
+                {
+                    manifestPath = _backupWriter.Write(selected.Select(item => item.Item).ToList());
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(Loc.F("Msg_PreBackupFailed", ex.Message),
+                        Loc.T("Common_BackupFailed"), MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+
+                _lastBackupManifestPath = manifestPath;
+                _log.Info("ResidueBackup", "削除前バックアップを作成", manifestPath);
             }
 
-            _lastBackupManifestPath = manifestPath;
-            _log.Info("ResidueBackup", "削除前バックアップを作成", manifestPath);
-
-            int deletedCount = 0, goneCount = 0, failCount = 0;
+            int deletedCount = 0, goneCount = 0, failCount = 0, dryRunCount = 0;
 
             foreach (var selectableItem in selected)
             {
-                var result = _remover.Remove(selectableItem.Item, dryRun: false, out var failureDetail);
+                var result = _remover.Remove(selectableItem.Item, dryRun, out var failureDetail);
                 selectableItem.LastResult = result;
                 switch (result)
                 {
@@ -233,6 +278,9 @@ namespace Purge.UI
                     case RemovalResult.MarkedForDeletion:
                         goneCount++;
                         break;
+                    case RemovalResult.DryRun:
+                        dryRunCount++;
+                        break;
                     default:
                         failCount++;
                         var reason = string.IsNullOrWhiteSpace(failureDetail)
@@ -242,6 +290,13 @@ namespace Purge.UI
                         _failureReasons[FailureReasonKey(selectableItem.Item)] = reason;
                         break;
                 }
+            }
+
+            if (dryRun)
+            {
+                ResultText.Text = Loc.F("Msg_CheckDone", dryRunCount);
+                ResultText.Visibility = Visibility.Visible;
+                return;
             }
 
             // 完了した項目は一覧から外し、失敗した項目だけを理由付きで残す。

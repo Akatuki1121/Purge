@@ -78,6 +78,14 @@
             <StackPanel>
                 <TextBlock x:Name="ResultText" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed"/>
                 <WrapPanel Orientation="Horizontal" Margin="-8,-8,0,0">
+                    <ui:ToggleSwitch x:Name="DryRunToggle" OnContent="{loc:Loc Safe_On}" OffContent="{loc:Loc Safe_Off}" IsChecked="True"
+                                      Margin="8,8,0,0" VerticalAlignment="Center" Checked="DryRunToggle_Changed" Unchecked="DryRunToggle_Changed"
+                                      ToolTip="{loc:Loc Safe_Tooltip}"/>
+                    <Border x:Name="DryRunStatusBadge" Margin="8,8,0,0" Padding="8,4" CornerRadius="4"
+                            Background="#E6F4EA" VerticalAlignment="Center">
+                        <TextBlock x:Name="DryRunStatusText" Text="{loc:Loc Badge_Safe}"
+                                   FontSize="12" FontWeight="SemiBold" Foreground="#1E7B34"/>
+                    </Border>
                     <ui:Button x:Name="DeleteButton" Content="{loc:Loc Btn_DeleteSelected}" Style="{StaticResource DangerButtonReadable}"
                                Icon="{ui:SymbolIcon Delete24}" Margin="8,8,0,0" Click="DeleteButton_Click"/>
                     <ui:Button x:Name="UndoButton" Content="{loc:Loc Btn_UndoDelete}" Icon="{ui:SymbolIcon ArrowUndo24}"

@@ -23,7 +23,7 @@ namespace Purge.UI;
 /// ロジックは Purge.Core (AppInventory, AppUninstaller, OperationLog, ResidueScanner) にすべて委譲する。
 ///
 /// 画面遷移方針: メインの流れは「アプリを選ぶ→アンインストール→(自動提案で)残存物スキャン」の1本道にし、
-/// 選択と無関係な孤児候補スキャンはメニュー「ツール」からのみ呼び出す。
+/// 選択と無関係な対応アプリ不明フォルダスキャンはメニュー「ツール」からのみ呼び出す。
 /// 一括アンインストール(Pro)ボタンは複数選択時のみ表示し、初心者向けの通常フローを邪魔しないようにする。
 /// </summary>
 public partial class MainWindow : FluentWindow
@@ -32,8 +32,8 @@ public partial class MainWindow : FluentWindow
     private readonly AppInventory _inventory;
     private readonly AppUninstaller _uninstaller;
     private readonly ResidueScanner _scanner;
-    private readonly OrphanDetector _orphanDetector;
-    private readonly OrphanExclusionStore _orphanExclusions;
+    private readonly UnknownFolderDetector _unknownFolderDetector;
+    private readonly UnknownFolderExclusionStore _unknownFolderExclusions;
     private ICollectionView? _appView;
     private int _totalAppCount;
     private CancellationTokenSource? _scanCts;
@@ -58,6 +58,7 @@ public partial class MainWindow : FluentWindow
         }
 
         UpdateProButton();
+        UpdateSafeModeBadge();
 
         if (LicenseState.IsProUnlocked)
         {
@@ -98,8 +99,8 @@ public partial class MainWindow : FluentWindow
         _inventory = new AppInventory(_log);
         _uninstaller = new AppUninstaller(_log);
         _scanner = new ResidueScanner(_log);
-        _orphanExclusions = new OrphanExclusionStore();
-        _orphanDetector = new OrphanDetector(_log, _orphanExclusions);
+        _unknownFolderExclusions = new UnknownFolderExclusionStore();
+        _unknownFolderDetector = new UnknownFolderDetector(_log, _unknownFolderExclusions);
 
         if (!ElevationChecker.IsRunningAsAdministrator())
         {
@@ -133,8 +134,48 @@ public partial class MainWindow : FluentWindow
         HorizontalScrollSupport.AttachToWindow(this);
         HorizontalScrollSupport.AttachShiftWheel(AppListView);
 
+        InitializeSafeMode();
         LoadApps();
     }
+    private bool IsSafeMode => DryRunToggle.IsChecked == true;
+
+    private void InitializeSafeMode()
+    {
+        // 最後に使ったモードを引き継ぐ。保存が無い初めての起動は安全モードから始める。
+        // 保存先は %LocalAppData%\Purge\settings.json で、MSIの更新後も消えない。
+        DryRunToggle.IsChecked = SafeModeSettingsStore.Load();
+        UpdateSafeModeBadge();
+    }
+
+    private void DryRunToggle_Changed(object sender, RoutedEventArgs e)
+    {
+        // XAMLのIsChecked="True"でInitializeComponent()中に発火する分は、部品がまだ無いため抜ける。
+        // ここで保存すると、保存済みの実行モードを安全モードで上書きしてしまう。
+        if (DryRunStatusBadge == null || DryRunStatusText == null)
+        {
+            return;
+        }
+
+        SafeModeSettingsStore.Save(IsSafeMode);
+        UpdateSafeModeBadge();
+    }
+
+    private void UpdateSafeModeBadge()
+    {
+        if (DryRunStatusBadge == null || DryRunStatusText == null)
+        {
+            return;
+        }
+
+        DryRunStatusBadge.Background = new System.Windows.Media.SolidColorBrush(
+            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(
+                IsSafeMode ? "#E6F4EA" : "#FDECEA"));
+        DryRunStatusText.Text = Loc.T(IsSafeMode ? "Badge_Safe" : "Badge_Live");
+        DryRunStatusText.Foreground = new System.Windows.Media.SolidColorBrush(
+            (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(
+                IsSafeMode ? "#1E7B34" : "#C62828"));
+    }
+
 
     private string _sortColumn = "DisplayName";
     private bool _sortAscending = true;
@@ -470,20 +511,31 @@ public partial class MainWindow : FluentWindow
         }
         var selectedApp = selectedItem.App;
 
-        // アンインストール自体は戻せないため、ここだけは実行前に確認する。
-        var confirm = MessageBox.Show(
-            Loc.F("Msg_ConfirmUninstall", selectedApp.DisplayName),
-            Loc.T("Common_Confirm"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
-        if (confirm != MessageBoxResult.Yes)
+        bool dryRun = IsSafeMode;
+
+        // 安全モードでは実際には消さない。実行モードのアンインストール自体は戻せないため、
+        // ここだけは実行前に確認する。
+        if (!dryRun)
         {
-            RefreshLogView();
-            return;
+            var confirm = MessageBox.Show(
+                Loc.F("Msg_ConfirmUninstall", selectedApp.DisplayName),
+                Loc.T("Common_Confirm"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            if (confirm != MessageBoxResult.Yes)
+            {
+                RefreshLogView();
+                return;
+            }
         }
 
-        var result = _uninstaller.ExecuteUninstall(selectedApp, dryRun: false);
+        var result = _uninstaller.ExecuteUninstall(selectedApp, dryRun);
         RefreshLogView();
-        ScanStatusText.Text = Loc.F("Msg_UninstallResult", result);
-        LoadApps();
+        ScanStatusText.Text = dryRun
+            ? Loc.F("Msg_CheckDone", 1)
+            : Loc.F("Msg_UninstallResult", result);
+        if (!dryRun)
+        {
+            LoadApps();
+        }
 
         // アンインストール完了後、確認を挟まずそのまま残存物スキャンへ移行する
         // (以前は「スキャンしますか？」の確認ダイアログを挟んでいたが、
@@ -560,7 +612,7 @@ public partial class MainWindow : FluentWindow
     /// メニュー「ツール」からのみ呼び出される、選択操作から独立した機能。
     /// MFT検索+exe/dllメタデータチェックを含む重い処理のため、UIスレッドをブロックしないよう別スレッドで実行する。
     /// </summary>
-    private async void ScanOrphanButton_Click(object sender, RoutedEventArgs e)
+    private async void ScanUnknownFolderButton_Click(object sender, RoutedEventArgs e)
     {
         var button = (System.Windows.Controls.Button)sender;
         var originalContent = button.Content;
@@ -570,31 +622,31 @@ public partial class MainWindow : FluentWindow
             // スキャンはMFT検索を含み数十秒かかることがあるため、進行中であることを
             // 明示してボタンの二重押しを防ぐ(押せたかどうか分からない、という指摘への対応)。
             button.IsEnabled = false;
-            button.Content = Loc.T("Btn_FindOrphansBusy");
+            button.Content = Loc.T("Btn_FindUnknownFoldersBusy");
             ScanStatusText.Text = Loc.T("Scan_Searching");
             Mouse.OverrideCursor = Cursors.Wait;
 
             var apps = _inventory.GetInstalledApps();
 
-            var orphans = await Task.Run(() =>
-                _orphanDetector.DetectOrphans("C", apps, includeExecutableMetadataCheck: true));
+            var unknownFolders = await Task.Run(() =>
+                _unknownFolderDetector.DetectUnknownFolders("C", apps, includeExecutableMetadataCheck: true));
 
             RefreshLogView();
 
-            if (orphans.Count == 0)
+            if (unknownFolders.Count == 0)
             {
                 ScanStatusText.Text = Loc.T("Scan_SearchDoneNone");
                 return;
             }
 
-            ScanStatusText.Text = Loc.F("Scan_SearchDone", orphans.Count);
+            ScanStatusText.Text = Loc.F("Scan_SearchDone", unknownFolders.Count);
 
-            var orphanWindow = new OrphanWindow(orphans, _log, _orphanExclusions,
-                () => _orphanDetector.DetectOrphans("C", _inventory.GetInstalledApps(), includeExecutableMetadataCheck: true))
+            var unknownFolderWindow = new UnknownFolderWindow(unknownFolders, _log, _unknownFolderExclusions,
+                () => _unknownFolderDetector.DetectUnknownFolders("C", _inventory.GetInstalledApps(), includeExecutableMetadataCheck: true))
             {
                 Owner = this,
             };
-            orphanWindow.ShowDialog();
+            unknownFolderWindow.ShowDialog();
             RefreshLogView();
         }
         catch (System.Exception ex)
@@ -643,11 +695,15 @@ public partial class MainWindow : FluentWindow
             return;
         }
 
-        var names = string.Join("\n", selectedApps.Select(a => Loc.F("List_Bullet", a.DisplayName)));
-        var confirm = MessageBox.Show(
-            Loc.F("Msg_ConfirmBatchUninstall", selectedApps.Count, names),
-            Loc.T("Common_Confirm"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
-        if (confirm != MessageBoxResult.Yes) return;
+        bool dryRun = IsSafeMode;
+        if (!dryRun)
+        {
+            var names = string.Join("\n", selectedApps.Select(a => Loc.F("List_Bullet", a.DisplayName)));
+            var confirm = MessageBox.Show(
+                Loc.F("Msg_ConfirmBatchUninstall", selectedApps.Count, names),
+                Loc.T("Common_Confirm"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            if (confirm != MessageBoxResult.Yes) return;
+        }
 
         BatchUninstallButton.IsEnabled = false;
         var originalContent = BatchUninstallButton.Content;
@@ -655,17 +711,20 @@ public partial class MainWindow : FluentWindow
 
         try
         {
-            int successCount = 0, failCount = 0;
+            int successCount = 0, failCount = 0, dryRunCount = 0;
             var successApps = new List<InstalledApp>();
 
             foreach (var app in selectedApps)
             {
-                var result = await Task.Run(() => _uninstaller.ExecuteUninstall(app, dryRun: false));
+                var result = await Task.Run(() => _uninstaller.ExecuteUninstall(app, dryRun));
                 switch (result)
                 {
                     case UninstallResult.Success:
                         successCount++;
                         successApps.Add(app);
+                        break;
+                    case UninstallResult.DryRun:
+                        dryRunCount++;
                         break;
                     default:
                         failCount++;
@@ -674,13 +733,18 @@ public partial class MainWindow : FluentWindow
                 RefreshLogView();
             }
 
-            ScanStatusText.Text = Loc.F("Msg_BatchDone", successCount, failCount);
-            LoadApps();
-
-            // アンインストール成功したアプリの残存物を順次スキャン(見つかったもののみ表示)
-            foreach (var app in successApps)
+            ScanStatusText.Text = dryRun
+                ? Loc.F("Msg_CheckDone", dryRunCount)
+                : Loc.F("Msg_BatchDone", successCount, failCount);
+            if (!dryRun)
             {
-                await RunResidueScanAsync(app.DisplayName, silentIfEmpty: true);
+                LoadApps();
+
+                // アンインストール成功したアプリの残存物を順次スキャン(見つかったもののみ表示)
+                foreach (var app in successApps)
+                {
+                    await RunResidueScanAsync(app.DisplayName, silentIfEmpty: true);
+                }
             }
         }
         finally

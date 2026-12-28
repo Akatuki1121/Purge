@@ -5,16 +5,16 @@ using Purge.Localization;
 namespace Purge.UI
 {
     /// <summary>
-    /// OrphanCandidateにチェックボックス選択状態を持たせ、
+    /// UnknownFolderCandidateにチェックボックス選択状態を持たせ、
     /// 判断材料(サイズ・最終更新日時・場所ラベル)を初心者にも分かりやすい表示形式に整形するラッパー。
     /// </summary>
-    public sealed class SelectableOrphanCandidate : INotifyPropertyChanged
+    public sealed class SelectableUnknownFolderCandidate : INotifyPropertyChanged
     {
         private bool _isSelected;
         private string? _failureReason;
         private RemovalResult? _lastResult;
 
-        public OrphanCandidate Candidate { get; }
+        public UnknownFolderCandidate Candidate { get; }
 
         public bool IsSelected
         {
@@ -35,15 +35,15 @@ namespace Purge.UI
         /// </summary>
         public string LocationDescription => Candidate.ParentLocationLabel switch
         {
-            "Program Files" or "Program Files (x86)" => Loc.T("Orphan_LocProgramFiles"),
-            "AppData\\Roaming" => Loc.T("Orphan_LocRoaming"),
-            "AppData\\Local" => Loc.T("Orphan_LocLocal"),
+            "Program Files" or "Program Files (x86)" => Loc.T("UnknownFolder_LocProgramFiles"),
+            "AppData\\Roaming" => Loc.T("UnknownFolder_LocRoaming"),
+            "AppData\\Local" => Loc.T("UnknownFolder_LocLocal"),
             _ => Candidate.ParentLocationLabel,
         };
 
         /// <summary>ファイル数を「123個」のように表示。集計できなかった場合は不明表記。</summary>
         public string FileCountDisplay => Candidate.FileCount is int count
-            ? Loc.F("Orphan_FileCount", count.ToString("N0"))
+            ? Loc.F("UnknownFolder_FileCount", count.ToString("N0"))
             : Loc.T("Common_Unknown");
 
         /// <summary>合計サイズを読みやすい単位(KB/MB/GB)で表示。</summary>
@@ -76,13 +76,13 @@ namespace Purge.UI
                 var age = DateTime.Now - lastModified;
                 var relative = age switch
                 {
-                    { TotalDays: < 7 } => Loc.T("Orphan_Age_Week"),
-                    { TotalDays: < 30 } => Loc.T("Orphan_Age_Month"),
-                    { TotalDays: < 180 } => Loc.T("Orphan_Age_HalfYear"),
-                    { TotalDays: < 365 } => Loc.T("Orphan_Age_Year"),
-                    _ => Loc.T("Orphan_Age_Older"),
+                    { TotalDays: < 7 } => Loc.T("UnknownFolder_Age_Week"),
+                    { TotalDays: < 30 } => Loc.T("UnknownFolder_Age_Month"),
+                    { TotalDays: < 180 } => Loc.T("UnknownFolder_Age_HalfYear"),
+                    { TotalDays: < 365 } => Loc.T("UnknownFolder_Age_Year"),
+                    _ => Loc.T("UnknownFolder_Age_Older"),
                 };
-                return Loc.F("Orphan_LastModified", lastModified, relative);
+                return Loc.F("UnknownFolder_LastModified", lastModified, relative);
             }
         }
 
@@ -103,8 +103,8 @@ namespace Purge.UI
 
         /// <summary>区分の見出し文言。</summary>
         public string GroupText => IsRecommended
-            ? Loc.T("Orphan_GroupRecommended")
-            : Loc.T("Orphan_GroupCaution");
+            ? Loc.T("UnknownFolder_GroupRecommended")
+            : Loc.T("UnknownFolder_GroupCaution");
 
         /// <summary>削除に失敗した理由(エラーメッセージ)。再スキャン後も同じ項目へ引き継ぐ。</summary>
         public string? FailureReason
@@ -146,12 +146,12 @@ namespace Purge.UI
 
                 if (IsRecommended)
                 {
-                    return Loc.T("Orphan_ReasonRecommended");
+                    return Loc.T("UnknownFolder_ReasonRecommended");
                 }
 
                 return Candidate.LastModified == null
-                    ? Loc.T("Orphan_CautionReasonUnknown")
-                    : Loc.T("Orphan_CautionReasonRecent");
+                    ? Loc.T("UnknownFolder_CautionReasonUnknown")
+                    : Loc.T("UnknownFolder_CautionReasonRecent");
             }
         }
 
@@ -167,7 +167,7 @@ namespace Purge.UI
             _ => "",
         };
 
-        public SelectableOrphanCandidate(OrphanCandidate candidate)
+        public SelectableUnknownFolderCandidate(UnknownFolderCandidate candidate)
         {
             Candidate = candidate;
             // おすすめは最初から選択済みにする(利用者は外すだけに寄せる)。

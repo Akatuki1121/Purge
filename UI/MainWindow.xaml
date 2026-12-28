@@ -73,9 +73,9 @@
                                    Margin="8,8,0,0" Click="RefreshButton_Click"/>
                         <ui:Button Content="{loc:Loc Btn_Feedback}" Icon="{ui:SymbolIcon Bug24}"
                                    Margin="8,8,0,0" Click="ReportBugMenuItem_Click"/>
-                        <ui:Button Content="{loc:Loc Btn_FindOrphans}" Icon="{ui:SymbolIcon Search24}"
-                                   Margin="8,8,0,0" Click="ScanOrphanButton_Click"
-                                   ToolTip="{loc:Loc Tip_FindOrphans}"/>
+                        <ui:Button Content="{loc:Loc Btn_FindUnknownFolders}" Icon="{ui:SymbolIcon Search24}"
+                                   Margin="8,8,0,0" Click="ScanUnknownFolderButton_Click"
+                                   ToolTip="{loc:Loc Tip_FindUnknownFolders}"/>
                     </WrapPanel>
                 </Grid>
                 <Grid Grid.Row="1" Margin="0,8,0,0">
@@ -234,6 +234,14 @@
                 <WrapPanel Orientation="Horizontal" Margin="-8,-8,0,0">
                     <ui:SymbolIcon Symbol="Delete24" FontSize="16" Margin="8,8,0,0" VerticalAlignment="Center"
                                    Foreground="{StaticResource PurgeSubTextBrush}"/>
+                    <ui:ToggleSwitch x:Name="DryRunToggle" OnContent="{loc:Loc Safe_On}" OffContent="{loc:Loc Safe_Off}" IsChecked="True"
+                                      Margin="8,8,0,0" VerticalAlignment="Center" Checked="DryRunToggle_Changed" Unchecked="DryRunToggle_Changed"
+                                      ToolTip="{loc:Loc Safe_Tooltip}"/>
+                    <Border x:Name="DryRunStatusBadge" Margin="8,8,0,0" Padding="8,4" CornerRadius="4"
+                            Background="#E6F4EA" VerticalAlignment="Center">
+                        <TextBlock x:Name="DryRunStatusText" Text="{loc:Loc Badge_Safe}"
+                                   FontSize="12" FontWeight="SemiBold" Foreground="#1E7B34"/>
+                    </Border>
                     <ui:Button x:Name="UninstallButton" Content="{loc:Loc Btn_Uninstall}"
                                Appearance="Primary" Icon="{ui:SymbolIcon Delete24}" Margin="8,8,0,0"
                                Click="UninstallButton_Click"/>
