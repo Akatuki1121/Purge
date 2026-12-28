@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purge — 消し残しまで片付けるWindows用アンインストーラー</title>
+<meta name="description" content="Purgeは、アプリをアンインストールした後に残るファイル・レジストリ・サービス・タスクを探して片付けるWindows用ツールです。安全モードで事前に確認できます。">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+<img src="icon.png" alt="">
+<h1>Purge</h1>
+<span class="lang">日本語 | <a href="en/">English</a></span>
+</header>
+
+<p>Windowsのアプリを、消し残しゼロでアンインストールするツールです。普通のアンインストールでは、レジストリの設定値やサービスの登録、使われなくなったフォルダがPCの中に残ることがあります。Purgeはその消し残しを見つけて、確認してから片付けられます。</p>
+
+<p>
+<a class="btn" href="https://github.com/Akatuki1121/Purge/releases/latest">ダウンロード</a>
+<a class="btn sub" href="https://github.com/Akatuki1121/Purge">GitHub</a>
+</p>
+<p class="note">Windows 10 / 11（64bit）。日本語版は <code>Purge-〈版〉-win-x64-ja.msi</code>、英語版は <code>-en.msi</code> です。起動時に管理者権限の確認が出ます。コード署名をしていないため、SmartScreenの警告が出た場合は「詳細情報」→「実行」を選んでください。</p>
+
+<img class="shot" src="main-ja.png" alt="Purgeのメイン画面">
+
+<h2>できること</h2>
+<ul>
+<li>インストール済みアプリの一覧表示とアンインストール</li>
+<li>アンインストール後に残るレジストリ・サービス・タスクスケジューラ・スタートアップ項目などの横断検索</li>
+<li>どのアプリのものか分からなくなったフォルダ（不明フォルダ）の検索</li>
+<li>安全モード（実際には削除しない確認モード）。初めての起動は安全モードからで、次からは最後に使ったモードを引き継ぎます</li>
+<li>削除前の控えと、そこからの復元。ファイル・フォルダ・レジストリに加え、サービスとタスクの定義も戻せます</li>
+</ul>
+
+<h2>使い方</h2>
+<ol>
+<li>インストーラーを実行してインストールします。</li>
+<li>スタートメニューからPurgeを起動し、管理者権限の確認で「はい」を選びます。</li>
+<li>一覧からアプリを選んでアンインストールします。終わると残存物の検索が始まります。</li>
+<li>見つかった残存物を確認して削除します。消した直後は画面内の「戻す」で戻せます。</li>
+</ol>
+
+<h2>無料版とPro版</h2>
+<p>無料版でも、1つずつのアンインストールと、消し残しの検索・削除は制限なく使えます。Pro版（¥2,980、税込・買い切り）では、複数アプリの一括アンインストール、不明フォルダの複数まとめて削除、スキャン結果のCSVエクスポートが使えます。</p>
+<p><a class="btn" href="https://buy.stripe.com/bJeaERa5O8ig9vTcxc1Nu00">Pro版を購入する</a></p>
+<p class="note">購入後はライセンスキーがメールで届きます。アプリ内の「その他」→「ライセンス認証（Pro）」から入力してください。デジタルコンテンツの性質上、決済完了後の返品・返金には応じられません。販売条件は<a href="legal.html">特定商取引法に基づく表記</a>をご覧ください。</p>
+
+<h2>同名の別製品について</h2>
+<p>同名の別製品「Purge Uninstaller」（FuumiSoft）があります。名前は似ていますが、別の開発者による別のソフトです。そちらを探している場合は <a href="https://purgeuninstaller.com/">purgeuninstaller.com</a> をご覧ください。</p>
+
+<footer>
+<p>Purge — Akatuki1121。不具合の報告は<a href="https://github.com/Akatuki1121/Purge/issues">GitHub Issues</a>へ。</p>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Purge — a Windows uninstaller that cleans up what is left behind</title>
+<meta name="description" content="Purge finds the files, registry entries, services and tasks an app leaves behind after uninstalling, and lets you review them before removal. Safe mode lets you check first.">
+<link rel="icon" href="../icon.png">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+<header>
+<img src="../icon.png" alt="">
+<h1>Purge</h1>
+<span class="lang"><a href="../">日本語</a> | English</span>
+</header>
+
+<p>Purge uninstalls Windows apps and cleans up what they leave behind. A normal uninstall can leave registry values, service registrations and unused folders on your PC. Purge finds those leftovers and lets you review them before anything is removed.</p>
+
+<p>
+<a class="btn" href="https://github.com/Akatuki1121/Purge/releases/latest">Download</a>
+<a class="btn sub" href="https://github.com/Akatuki1121/Purge">GitHub</a>
+</p>
+<p class="note">Windows 10 / 11 (64-bit). The English installer is <code>Purge-&lt;version&gt;-win-x64-en.msi</code>; the Japanese one ends in <code>-ja.msi</code>. Purge asks for administrator rights at startup. It is not code-signed, so if SmartScreen appears, choose “More info” and then “Run anyway”.</p>
+
+<img class="shot" src="../main-en.png" alt="Purge main window">
+
+<h2>What it does</h2>
+<ul>
+<li>Lists installed apps and runs their uninstallers</li>
+<li>Searches across the registry, services, scheduled tasks and startup entries for leftovers</li>
+<li>Finds folders whose owning app is no longer clear (unknown folders)</li>
+<li>Safe mode: a check-only mode that deletes nothing. The first launch starts in safe mode; later launches remember the mode you last used</li>
+<li>Keeps a backup before deletion, with restore for files, folders, registry entries, services and task definitions</li>
+</ul>
+
+<h2>How to use</h2>
+<ol>
+<li>Run the installer.</li>
+<li>Start Purge from the Start menu and approve the administrator prompt.</li>
+<li>Pick an app and uninstall it. A leftover scan starts when it finishes.</li>
+<li>Review the leftovers and remove them. Right after removal, “Restore” in the window brings them back.</li>
+</ol>
+
+<h2>Free and Pro</h2>
+<p>The free edition uninstalls one app at a time and searches for and removes leftovers without limits. Pro (¥2,980, tax included, one-time purchase) adds batch uninstall, removing several unknown folders at once, and CSV export of scan results.</p>
+<p><a class="btn" href="https://buy.stripe.com/bJeaERa5O8ig9vTcxc1Nu00">Buy Pro</a></p>
+<p class="note">After purchase, a license key is sent by email. Enter it under “Other” → “License (Pro)” in the app. As digital content, purchases cannot be refunded after payment. See the <a href="../legal.html">legal notice under Japan's Act on Specified Commercial Transactions</a> (in Japanese) for the terms of sale.</p>
+
+<h2>About the similarly named product</h2>
+<p>There is another product called “Purge Uninstaller” by FuumiSoft. The names are similar, but it is different software by a different developer. If that is the one you are looking for, see <a href="https://purgeuninstaller.com/">purgeuninstaller.com</a>.</p>
+
+<footer>
+<p>Purge — Akatuki1121. Report problems on <a href="https://github.com/Akatuki1121/Purge/issues">GitHub Issues</a>.</p>
+</footer>
+</main>
+</body>
+</html>
