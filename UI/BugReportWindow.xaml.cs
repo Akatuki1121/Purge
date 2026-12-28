@@ -48,7 +48,7 @@ public partial class BugReportWindow : FluentWindow
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"画像を読み込めませんでした。\n{ex.Message}", Loc.T("Common_Error"),
+            MessageBox.Show(Loc.F("Msg_ImageLoadFailed", ex.Message), Loc.T("Common_Error"),
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
@@ -81,7 +81,7 @@ public partial class BugReportWindow : FluentWindow
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"ブラウザを開けませんでした。\n{ex.Message}", Loc.T("Common_Error"),
+            MessageBox.Show(Loc.F("Msg_BrowserOpenFailed", ex.Message), Loc.T("Common_Error"),
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
