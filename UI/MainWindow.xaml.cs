@@ -57,7 +57,6 @@ public partial class MainWindow : FluentWindow
             UpdateEmptyState();
         }
 
-        DryRunToggle_Changed(this, new RoutedEventArgs());
         UpdateProButton();
 
         if (LicenseState.IsProUnlocked)
@@ -134,50 +133,7 @@ public partial class MainWindow : FluentWindow
         HorizontalScrollSupport.AttachToWindow(this);
         HorizontalScrollSupport.AttachShiftWheel(AppListView);
 
-        // 安全モードの初期状態は、前回ユーザーが切り替えた状態(バージョン更新後も引き継がれる)を復元する。
-        // 保存が無い初回はオン。代入で Checked/Unchecked が発火し、バッジ表示の更新まで行われる。
-        DryRunToggle.IsChecked = SafeModeSettingsStore.Load();
-
         LoadApps();
-    }
-
-    /// <summary>
-    /// ドライラン切り替え時、トグルの状態だけでなく色付きバッジでも
-    /// 「安全モードか実際に削除するモードか」をひと目で分かるようにする。
-    ///
-    /// 注意: XAMLでToggleSwitchにIsChecked="True"を指定していると、InitializeComponent()の
-    /// 実行中(=このウィンドウのコンストラクタの途中)にCheckedイベントが発火する。
-    /// その時点ではDryRunStatusBadge等のフィールドがまだnullのままのため、ここで参照すると
-    /// NullReferenceExceptionで即クラッシュする。そのためnullガードを入れて安全に抜ける。
-    /// </summary>
-    private void DryRunToggle_Changed(object sender, RoutedEventArgs e)
-    {
-        if (DryRunStatusBadge == null || DryRunStatusText == null)
-        {
-            return;
-        }
-
-        bool dryRun = DryRunToggle.IsChecked == true;
-
-        // 切り替えた状態は設定へ保存し、次回起動時・バージョン更新後も同じ状態で始める。
-        SafeModeSettingsStore.Save(dryRun);
-
-        if (dryRun)
-        {
-            DryRunStatusBadge.Background = new System.Windows.Media.SolidColorBrush(
-                (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#E6F4EA"));
-            DryRunStatusText.Text = Loc.T("Badge_Safe");
-            DryRunStatusText.Foreground = new System.Windows.Media.SolidColorBrush(
-                (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#1E7B34"));
-        }
-        else
-        {
-            DryRunStatusBadge.Background = new System.Windows.Media.SolidColorBrush(
-                (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#FDECEA"));
-            DryRunStatusText.Text = Loc.T("Badge_Live");
-            DryRunStatusText.Foreground = new System.Windows.Media.SolidColorBrush(
-                (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#C62828"));
-        }
     }
 
     private string _sortColumn = "DisplayName";
@@ -514,29 +470,20 @@ public partial class MainWindow : FluentWindow
         }
         var selectedApp = selectedItem.App;
 
-        bool dryRun = DryRunToggle.IsChecked == true;
-
-        if (!dryRun)
+        // アンインストール自体は戻せないため、ここだけは実行前に確認する。
+        var confirm = MessageBox.Show(
+            Loc.F("Msg_ConfirmUninstall", selectedApp.DisplayName),
+            Loc.T("Common_Confirm"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (confirm != MessageBoxResult.Yes)
         {
-            var confirm = MessageBox.Show(
-                Loc.F("Msg_ConfirmUninstall", selectedApp.DisplayName),
-                Loc.T("Common_Confirm"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
-            if (confirm != MessageBoxResult.Yes)
-            {
-                RefreshLogView();
-                return;
-            }
+            RefreshLogView();
+            return;
         }
 
-        var result = _uninstaller.ExecuteUninstall(selectedApp, dryRun);
+        var result = _uninstaller.ExecuteUninstall(selectedApp, dryRun: false);
         RefreshLogView();
-
-        MessageBox.Show(Loc.F("Msg_UninstallResult", result), Loc.T("Title_Uninstall"), MessageBoxButton.OK, MessageBoxImage.Information);
-
-        if (!dryRun)
-        {
-            LoadApps();
-        }
+        ScanStatusText.Text = Loc.F("Msg_UninstallResult", result);
+        LoadApps();
 
         // アンインストール完了後、確認を挟まずそのまま残存物スキャンへ移行する
         // (以前は「スキャンしますか？」の確認ダイアログを挟んでいたが、
@@ -571,8 +518,7 @@ public partial class MainWindow : FluentWindow
             {
                 if (!silentIfEmpty)
                 {
-                    MessageBox.Show(Loc.T("Msg_NoResidue"), Loc.T("Title_ScanResult"),
-                        MessageBoxButton.OK, MessageBoxImage.Information);
+                    ScanStatusText.Text = Loc.T("Residue_Empty");
                 }
                 return;
             }
@@ -638,8 +584,6 @@ public partial class MainWindow : FluentWindow
             if (orphans.Count == 0)
             {
                 ScanStatusText.Text = Loc.T("Scan_SearchDoneNone");
-                MessageBox.Show(Loc.T("Msg_NoOrphans"), Loc.T("Title_SearchResult"),
-                    MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -699,16 +643,11 @@ public partial class MainWindow : FluentWindow
             return;
         }
 
-        bool dryRun = DryRunToggle.IsChecked == true;
-
-        if (!dryRun)
-        {
-            var names = string.Join("\n", selectedApps.Select(a => Loc.F("List_Bullet", a.DisplayName)));
-            var confirm = MessageBox.Show(
-                $"以下の{selectedApps.Count}件を一括でアンインストールします。\n\n{names}\n\nよろしいですか？",
-                Loc.T("Common_Confirm"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
-            if (confirm != MessageBoxResult.Yes) return;
-        }
+        var names = string.Join("\n", selectedApps.Select(a => Loc.F("List_Bullet", a.DisplayName)));
+        var confirm = MessageBox.Show(
+            Loc.F("Msg_ConfirmBatchUninstall", selectedApps.Count, names),
+            Loc.T("Common_Confirm"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        if (confirm != MessageBoxResult.Yes) return;
 
         BatchUninstallButton.IsEnabled = false;
         var originalContent = BatchUninstallButton.Content;
@@ -716,20 +655,17 @@ public partial class MainWindow : FluentWindow
 
         try
         {
-            int successCount = 0, failCount = 0, dryRunCount = 0;
+            int successCount = 0, failCount = 0;
             var successApps = new List<InstalledApp>();
 
             foreach (var app in selectedApps)
             {
-                var result = await Task.Run(() => _uninstaller.ExecuteUninstall(app, dryRun));
+                var result = await Task.Run(() => _uninstaller.ExecuteUninstall(app, dryRun: false));
                 switch (result)
                 {
                     case UninstallResult.Success:
                         successCount++;
                         successApps.Add(app);
-                        break;
-                    case UninstallResult.DryRun:
-                        dryRunCount++;
                         break;
                     default:
                         failCount++;
@@ -738,20 +674,13 @@ public partial class MainWindow : FluentWindow
                 RefreshLogView();
             }
 
-            var summary = dryRun
-                ? Loc.F("Msg_CheckDone", dryRunCount)
-                : Loc.F("Msg_BatchDone", successCount, failCount);
-            MessageBox.Show(summary, Loc.T("Title_BatchResult"), MessageBoxButton.OK, MessageBoxImage.Information);
+            ScanStatusText.Text = Loc.F("Msg_BatchDone", successCount, failCount);
+            LoadApps();
 
-            if (!dryRun)
+            // アンインストール成功したアプリの残存物を順次スキャン(見つかったもののみ表示)
+            foreach (var app in successApps)
             {
-                LoadApps();
-
-                // アンインストール成功したアプリの残存物を順次スキャン(見つかったもののみ表示)
-                foreach (var app in successApps)
-                {
-                    await RunResidueScanAsync(app.DisplayName, silentIfEmpty: true);
-                }
+                await RunResidueScanAsync(app.DisplayName, silentIfEmpty: true);
             }
         }
         finally
@@ -912,8 +841,7 @@ public partial class MainWindow : FluentWindow
         }
 
         var confirm = MessageBox.Show(
-            "選択したバックアップからファイル・フォルダ・レジストリを復元します。\n" +
-            "既存のファイルやレジストリ値は上書きされる場合があります。\n\n実行しますか？",
+            Loc.T("Msg_ConfirmRestore"),
             Loc.T("Title_Restore"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
         if (confirm != MessageBoxResult.Yes)
         {
@@ -1056,9 +984,7 @@ public partial class MainWindow : FluentWindow
             var msiPath = await UpdateDownloader.DownloadAsync(_pendingUpdateMsiUrl, progress);
 
             var result = MessageBox.Show(
-                $"バージョン {_pendingUpdateTag} のダウンロードが完了しました。\n\n" +
-                "今すぐインストーラーを起動しますか?\n" +
-                "(インストール中はPurgeを終了する必要があります。管理者権限の確認が表示されます)",
+                Loc.F("Msg_UpdateDownloaded", _pendingUpdateTag),
                 Loc.T("Title_DownloadDone"), MessageBoxButton.YesNo, MessageBoxImage.Information);
 
             if (result == MessageBoxResult.Yes)
@@ -1083,8 +1009,7 @@ public partial class MainWindow : FluentWindow
         catch (Exception ex)
         {
             MessageBox.Show(
-                $"アップデートのダウンロードに失敗しました。\n\n{ex.Message}\n\n" +
-                "手動でRelasesページからダウンロードしてください。",
+                Loc.F("Msg_UpdateDownloadFailed", ex.Message),
                 Loc.T("Title_DownloadFailed"), MessageBoxButton.OK, MessageBoxImage.Warning);
             UpdateDownloadButton.Content = originalContent;
         }
