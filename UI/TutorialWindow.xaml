@@ -44,6 +44,15 @@
                 <TextBlock Text="{loc:Loc Tutorial_Main_Body}" Style="{StaticResource TutorialBody}"/>
                 <Image Source="Assets/Tutorial/main_overview.png" Style="{StaticResource TutorialImage}"/>
 
+                <TextBlock Text="{loc:Loc Tutorial_Safe_Title}" Style="{StaticResource TutorialHeading}"/>
+                <TextBlock Text="{loc:Loc Tutorial_Safe_Body}" Style="{StaticResource TutorialBody}"/>
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="Assets/Tutorial/badge_safe.png" Stretch="None" Margin="0,8,12,0"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <Image Source="Assets/Tutorial/badge_live.png" Stretch="None" Margin="0,8,0,0"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                </StackPanel>
+
                 <TextBlock Text="{loc:Loc Tutorial_Residue_Title}" Style="{StaticResource TutorialHeading}"/>
                 <TextBlock Text="{loc:Loc Tutorial_Residue_Body}" Style="{StaticResource TutorialBody}"/>
                 <Image Source="Assets/Tutorial/residue_overview.png" Style="{StaticResource TutorialImage}"/>
@@ -53,9 +62,9 @@
                 <Image Source="Assets/Tutorial/residue_after_delete_undo.png" Style="{StaticResource TutorialImage}"/>
                 <Image Source="Assets/Tutorial/residue_empty_confirmed.png" Style="{StaticResource TutorialImage}"/>
 
-                <TextBlock Text="{loc:Loc Tutorial_Orphan_Title}" Style="{StaticResource TutorialHeading}"/>
-                <TextBlock Text="{loc:Loc Tutorial_Orphan_Body}" Style="{StaticResource TutorialBody}"/>
-                <Image Source="Assets/Tutorial/orphan_overview.png" Style="{StaticResource TutorialImage}"/>
+                <TextBlock Text="{loc:Loc Tutorial_UnknownFolder_Title}" Style="{StaticResource TutorialHeading}"/>
+                <TextBlock Text="{loc:Loc Tutorial_UnknownFolder_Body}" Style="{StaticResource TutorialBody}"/>
+                <Image Source="Assets/Tutorial/unknown_folder_overview.png" Style="{StaticResource TutorialImage}"/>
 
                 <TextBlock Text="{loc:Loc Tutorial_Restore_Title}" Style="{StaticResource TutorialHeading}"/>
                 <TextBlock Text="{loc:Loc Tutorial_Restore_Body}" Style="{StaticResource TutorialBody}"/>

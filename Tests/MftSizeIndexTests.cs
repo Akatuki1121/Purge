@@ -371,7 +371,7 @@ public class MftSizeIndexTests
             Entry(200, 100, "a.bin", isDirectory: false, size: 100),
             Entry(201, 101, "b.bin", isDirectory: false, size: 25),
             Entry(202, 102, "c.bin", isDirectory: false, size: 50),
-            Entry(203, 999, "orphan.bin", isDirectory: false, size: 999),
+            Entry(203, 999, "unknownFolder.bin", isDirectory: false, size: 999),
         };
 
         var sizes = MftFolderSizeAggregator.BuildFolderSizes(entries, @"C:\");

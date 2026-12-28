@@ -7,7 +7,7 @@
 **A tool that uninstalls Windows apps without leaving anything behind.**
 
 Even after you run a normal "Uninstall", registry values, service registrations,
-and orphaned folders can remain on your PC.
+and folders whose owning app can no longer be identified can remain on your PC.
 Purge finds these leftovers and lets you clean them up safely.
 
 ## Who it's for

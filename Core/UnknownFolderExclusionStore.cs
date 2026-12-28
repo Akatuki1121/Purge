@@ -3,19 +3,21 @@ using System.Text.Json;
 namespace Purge;
 
 /// <summary>
-/// ユーザーが「今後表示しない」と指定した孤児候補のパスを保存する。
+/// ユーザーが「今後表示しない」と指定した対応アプリ不明フォルダのパスを保存する。
 /// インストール先ではなくLocalAppDataに保存し、管理者権限なしでも更新できるようにする。
 /// </summary>
-public sealed class OrphanExclusionStore
+public sealed class UnknownFolderExclusionStore
 {
     private readonly string _filePath;
     private readonly HashSet<string> _excludedPaths = new(StringComparer.OrdinalIgnoreCase);
 
-    public OrphanExclusionStore(string? filePath = null)
+    public UnknownFolderExclusionStore(string? filePath = null)
     {
         _filePath = filePath ?? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "Purge",
+            // ファイル名は旧い言い方のまま残す。変えると、既に保存した「今後表示しない」が
+            // 更新後に読めなくなってしまうため。
             "orphan-exclusions.json");
         Load();
     }

@@ -200,7 +200,7 @@ namespace Purge
 
         /// <summary>
         /// 指定ドライブのMFTを読み、指定した親フォルダ(複数可)の直下にあるフォルダ名一覧を返す。
-        /// 全ドライブ検索と違い、対象を絞ることで孤児検出のような「特定フォルダ配下の棚卸し」を軽量に行える。
+        /// 全ドライブ検索と違い、対象を絞ることで不明フォルダ検出のような「特定フォルダ配下の棚卸し」を軽量に行える。
         /// 各要素は (フォルダ名, フルパス) のタプル。
         /// </summary>
         public List<(string Name, string FullPath)> ListSubdirectories(string driveLetter, IEnumerable<string> parentFullPaths)

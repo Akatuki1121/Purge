@@ -6,7 +6,7 @@ using System.Linq;
 
 namespace Purge
 {
-    public sealed class OrphanCandidate
+    public sealed class UnknownFolderCandidate
     {
         public string FolderName { get; init; } = "";
         public string FullPath { get; init; } = "";
@@ -25,7 +25,7 @@ namespace Purge
 
     /// <summary>
     /// 典型的なアプリ格納場所(Program Files, AppData\Roaming/Local等)の直下を棚卸しし、
-    /// 現在インストール済みのどのアプリにも紐付かないフォルダを「孤児候補」として抽出する。
+    /// 現在インストール済みのどのアプリにも紐付かないフォルダを「対応アプリ不明フォルダ」として抽出する。
     /// Geek Uninstaller自身が既に削除済みのアプリの残骸
     /// (Uninstallキーがもう存在しないため通常の検索では見つからないもの)を狙う機能。
     ///
@@ -37,21 +37,21 @@ namespace Purge
     /// 削除は行わない。あくまで候補の提示のみ。誤検出の危険があるカテゴリのため、
     /// 呼び出し側は必ずユーザー確認を挟むこと。
     /// </summary>
-    public sealed class OrphanDetector
+    public sealed class UnknownFolderDetector
     {
         private readonly OperationLog _log;
         private readonly MftSearchEngine _mft;
-        private readonly OrphanExclusionStore _exclusions;
+        private readonly UnknownFolderExclusionStore _exclusions;
 
-        public OrphanDetector(OperationLog log, OrphanExclusionStore? exclusions = null)
+        public UnknownFolderDetector(OperationLog log, UnknownFolderExclusionStore? exclusions = null)
         {
             _log = log;
             _mft = new MftSearchEngine(log);
-            _exclusions = exclusions ?? new OrphanExclusionStore();
+            _exclusions = exclusions ?? new UnknownFolderExclusionStore();
         }
 
         /// <summary>
-        /// 孤児検出の走査対象とする「典型的なアプリ格納場所」。
+        /// 不明フォルダ検出の走査対象とする「典型的なアプリ格納場所」。
         /// Environment.SpecialFolder経由で取得することで、Windowsのバージョン/言語設定に
         /// 依存しない実際のパスを使う(ハードコードした "C:\Program Files" 等は使わない)。
         /// </summary>
@@ -65,7 +65,7 @@ namespace Purge
 
         /// <summary>
         /// アプリではなく、Windows/開発環境自体が正規に使う既知のフォルダ名。
-        /// 誤検出防止のため、これらは孤児候補から無条件で除外する。大文字小文字は区別しない。
+        /// 誤検出防止のため、これらは対応アプリ不明フォルダから無条件で除外する。大文字小文字は区別しない。
         /// Steam/Unity/dotnet等の主要開発ツール名を含め、実測結果を踏まえて大幅に拡充している。
         /// </summary>
         private static readonly HashSet<string> KnownNonAppFolderNames = new(StringComparer.OrdinalIgnoreCase)
@@ -175,7 +175,7 @@ namespace Purge
 
         /// <summary>
         /// 典型的なアプリ格納場所の直下を棚卸しし、installedApps のどの既知の名前にも
-        /// 部分一致しないフォルダを孤児候補として返す。
+        /// 部分一致しないフォルダを対応アプリ不明フォルダとして返す。
         /// 名前ベースの相関のみを使い、最終アクセス日時など曖昧な指標は使わない
         /// (誤検出が多く危険なため意図的に採用しない)。
         ///
@@ -186,10 +186,10 @@ namespace Purge
         /// トークン一致するか追加チェックする。ファイルI/Oが発生し低速なため、名前ベースの
         /// 1段目で除外しきれなかった候補にのみ適用する2段構えとし、既定は無効(オプトイン)。
         /// </summary>
-        public List<OrphanCandidate> DetectOrphans(string driveLetter, IReadOnlyList<InstalledApp> installedApps,
+        public List<UnknownFolderCandidate> DetectUnknownFolders(string driveLetter, IReadOnlyList<InstalledApp> installedApps,
             bool includeExecutableMetadataCheck = false)
         {
-            _log.Info("OrphanDetect", "孤児候補検出を開始", $"ドライブ: {driveLetter}");
+            _log.Info("UnknownFolderDetect", "対応アプリ不明フォルダ検出を開始", $"ドライブ: {driveLetter}");
 
             var scanRoots = GetScanRoots()
                 .Where(r => !string.IsNullOrEmpty(r.Path))
@@ -198,7 +198,7 @@ namespace Purge
             var parentPaths = scanRoots.Select(r => r.Path).ToList();
             var subdirectories = _mft.ListSubdirectories(driveLetter, parentPaths);
 
-            _log.Info("OrphanDetect", "走査対象フォルダを取得", $"{subdirectories.Count}件");
+            _log.Info("UnknownFolderDetect", "走査対象フォルダを取得", $"{subdirectories.Count}件");
 
             // 全インストール済みアプリの「既知の名前」を1つの集合にまとめる。
             // 空白除去済みの表記ゆれ版も含む。大文字小文字は区別しない。
@@ -207,9 +207,9 @@ namespace Purge
                 .Where(n => !string.IsNullOrWhiteSpace(n))
                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-            _log.Info("OrphanDetect", "既知の名前を集約", $"{knownNames.Count}件");
+            _log.Info("UnknownFolderDetect", "既知の名前を集約", $"{knownNames.Count}件");
 
-            var candidates = new List<OrphanCandidate>();
+            var candidates = new List<UnknownFolderCandidate>();
 
             foreach (var (name, fullPath) in subdirectories)
             {
@@ -234,7 +234,7 @@ namespace Purge
 
                 var (fileCount, totalSize, lastModified) = SummarizeFolderContents(fullPath);
 
-                candidates.Add(new OrphanCandidate
+                candidates.Add(new UnknownFolderCandidate
                 {
                     FolderName = name,
                     FullPath = fullPath,
@@ -245,14 +245,14 @@ namespace Purge
                 });
             }
 
-            _log.Info("OrphanDetect", "名前ベースの孤児候補検出完了", $"{candidates.Count}件(除外・一致分を差し引き後)");
+            _log.Info("UnknownFolderDetect", "名前ベースの対応アプリ不明フォルダ検出完了", $"{candidates.Count}件(除外・一致分を差し引き後)");
 
             if (includeExecutableMetadataCheck && candidates.Count > 0)
             {
-                _log.Info("OrphanDetect", "exe/dllメタデータによる2段目チェックを開始", $"{candidates.Count}件が対象");
+                _log.Info("UnknownFolderDetect", "exe/dllメタデータによる2段目チェックを開始", $"{candidates.Count}件が対象");
                 var knownTokens = BuildKnownTokenSet(installedApps);
                 candidates = ReduceByExecutableMetadata(candidates, knownTokens);
-                _log.Info("OrphanDetect", "2段目チェック完了", $"{candidates.Count}件(除外後)");
+                _log.Info("UnknownFolderDetect", "2段目チェック完了", $"{candidates.Count}件(除外後)");
             }
 
             return candidates;
@@ -299,7 +299,7 @@ namespace Purge
             }
             catch (Exception ex)
             {
-                _log.Warning("OrphanDetect", "フォルダ内容の集計でエラー", $"{folderPath}: {ex.Message}");
+                _log.Warning("UnknownFolderDetect", "フォルダ内容の集計でエラー", $"{folderPath}: {ex.Message}");
                 return (null, null, null);
             }
         }
@@ -328,15 +328,15 @@ namespace Purge
 
         /// <summary>
         /// 名前相関で除外しきれなかった候補について、フォルダ内のexe/dllのFileVersionInfo
-        /// (CompanyName/ProductName)を既知トークン集合と突き合わせ、一致すれば孤児候補から除外する。
+        /// (CompanyName/ProductName)を既知トークン集合と突き合わせ、一致すれば対応アプリ不明フォルダから除外する。
         /// 1フォルダあたり最大 MaxFilesToSamplePerFolder 件のexe/dllのみサンプリングする
         /// (Directory.EnumerateFilesは遅延列挙のため、Takeで打ち切れば全件走査を避けられる)。
         /// </summary>
-        private List<OrphanCandidate> ReduceByExecutableMetadata(
-            List<OrphanCandidate> candidates, HashSet<string> knownTokens)
+        private List<UnknownFolderCandidate> ReduceByExecutableMetadata(
+            List<UnknownFolderCandidate> candidates, HashSet<string> knownTokens)
         {
             const int MaxFilesToSamplePerFolder = 5;
-            var remaining = new List<OrphanCandidate>();
+            var remaining = new List<UnknownFolderCandidate>();
 
             foreach (var candidate in candidates)
             {
@@ -355,7 +355,7 @@ namespace Purge
                         if (TryMatchByFileMetadata(file, knownTokens, out var matchedMeta))
                         {
                             matched = true;
-                            _log.Info("OrphanDetect", "exe/dllメタデータで既知アプリと一致",
+                            _log.Info("UnknownFolderDetect", "exe/dllメタデータで既知アプリと一致",
                                 $"{candidate.FolderName}: {matchedMeta} ({Path.GetFileName(file)})");
                             break;
                         }
@@ -363,7 +363,7 @@ namespace Purge
                 }
                 catch (Exception ex)
                 {
-                    _log.Warning("OrphanDetect", "候補フォルダのファイル列挙でエラー",
+                    _log.Warning("UnknownFolderDetect", "候補フォルダのファイル列挙でエラー",
                         $"{candidate.FullPath}: {ex.Message}");
                 }
 
@@ -379,7 +379,7 @@ namespace Purge
         /// <summary>
         /// 1つのexe/dllファイルのFileVersionInfoを読み、CompanyName/ProductNameが
         /// 既知トークン集合と一致するか判定する。読み取りエラーは警告ログに留め、
-        /// そのファイルは不一致(=孤児候補として残す側)として扱う。
+        /// そのファイルは不一致(=対応アプリ不明フォルダとして残す側)として扱う。
         /// </summary>
         private bool TryMatchByFileMetadata(string filePath, HashSet<string> knownTokens, out string matchedMeta)
         {
@@ -403,7 +403,7 @@ namespace Purge
             }
             catch (Exception ex)
             {
-                _log.Warning("OrphanDetect", "exe/dllメタデータ読み取りでエラー", $"{filePath}: {ex.Message}");
+                _log.Warning("UnknownFolderDetect", "exe/dllメタデータ読み取りでエラー", $"{filePath}: {ex.Message}");
             }
 
             return false;
@@ -433,7 +433,7 @@ namespace Purge
 
                 // どちらかが短い名前(例: "Git")の場合、部分一致だと無関係な文字列への
                 // 誤爆リスクが高いため、完全一致のみ許可する(安全策は維持しつつ、
-                // 短い正規アプリ名が無条件で孤児候補に落ちるのを防ぐ)。
+                // 短い正規アプリ名が無条件で対応アプリ不明フォルダに落ちるのを防ぐ)。
                 if (folderIsShort || knownIsShort)
                 {
                     if (normalizedFolder.Equals(normalizedKnown, StringComparison.OrdinalIgnoreCase))

@@ -7,7 +7,7 @@ namespace Purge
 {
     /// <summary>
     /// 「アプリ名らしき文字列」と「候補文字列」を安全に突き合わせるための共通ロジック。
-    /// 元はOrphanDetectorの誤検出対策(短い名前の完全一致救済、トークン単位の部分一致)として
+    /// 元はUnknownFolderDetectorの誤検出対策(短い名前の完全一致救済、トークン単位の部分一致)として
     /// 実装したものを、ResidueScanner等の他の名前ベース検索でも使えるよう切り出した。
     ///
     /// 単純な文字列.Contains()判定は、"Git"のような短い/一般的な名前だと
@@ -121,7 +121,7 @@ namespace Purge
         /// 名前をキャメルケース境界・数字境界・記号で単語トークンに分割する。
         /// 数字のみのトークンと、MinTokenLengthForMatch未満の短いトークンは除外する
         /// (バージョン番号の断片などが無関係な一致を生むのを防ぐため)。
-        /// OrphanDetectorのexe/dllメタデータ照合(トークン集合の構築)からも利用するため公開する。
+        /// UnknownFolderDetectorのexe/dllメタデータ照合(トークン集合の構築)からも利用するため公開する。
         /// </summary>
         public static IEnumerable<string> TokenizeName(string name)
         {
