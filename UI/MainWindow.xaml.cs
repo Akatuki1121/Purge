@@ -984,7 +984,7 @@ public partial class MainWindow : FluentWindow
             var msiPath = await UpdateDownloader.DownloadAsync(_pendingUpdateMsiUrl, progress);
 
             var result = MessageBox.Show(
-                Loc.F("Msg_UpdateDownloaded", _pendingUpdateTag),
+                Loc.F("Msg_UpdateDownloaded", _pendingUpdateTag ?? ""),
                 Loc.T("Title_DownloadDone"), MessageBoxButton.YesNo, MessageBoxImage.Information);
 
             if (result == MessageBoxResult.Yes)
