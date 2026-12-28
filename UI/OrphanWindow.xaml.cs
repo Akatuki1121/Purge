@@ -66,9 +66,6 @@ namespace Purge.UI
 
             RescanButton.IsEnabled = _rescanFunc != null;
             BuildItems(candidates);
-
-            // 安全モードの初期状態は、メイン画面と揃えて保存済みの状態(初回はオン)を復元する。
-            DryRunToggle.IsChecked = SafeModeSettingsStore.Load();
         }
 
         /// <summary>
@@ -112,39 +109,16 @@ namespace Purge.UI
             OrphanListView.Visibility = _items.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         }
 
-        /// <summary>
-        /// ドライラン切り替え時、色付きバッジで安全モードか実行モードかを明示する。
-        /// XAMLのIsChecked="True"によりInitializeComponent()実行中にCheckedが発火するため、
-        /// バッジ未初期化のnullガードが必須(MainWindowで実際に起きたクラッシュと同種の問題)。
-        /// </summary>
-        private void DryRunToggle_Changed(object sender, RoutedEventArgs e)
+        /// <summary>結果や案内はダイアログではなく画面内の結果欄に出す。</summary>
+        private void ShowResult(string text)
         {
-            if (DryRunStatusBadge == null || DryRunStatusText == null)
-            {
-                return;
-            }
+            ResultText.Text = text;
+            ResultText.Visibility = Visibility.Visible;
+        }
 
-            bool dryRun = DryRunToggle.IsChecked == true;
-
-            // メイン画面のトグルと状態を共有するため、切り替えは同じ設定へ保存する。
-            SafeModeSettingsStore.Save(dryRun);
-
-            if (dryRun)
-            {
-                DryRunStatusBadge.Background = new System.Windows.Media.SolidColorBrush(
-                    (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#E6F4EA"));
-                DryRunStatusText.Text = Loc.T("Badge_Safe");
-                DryRunStatusText.Foreground = new System.Windows.Media.SolidColorBrush(
-                    (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#1E7B34"));
-            }
-            else
-            {
-                DryRunStatusBadge.Background = new System.Windows.Media.SolidColorBrush(
-                    (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#FDECEA"));
-                DryRunStatusText.Text = Loc.T("Badge_Live");
-                DryRunStatusText.Foreground = new System.Windows.Media.SolidColorBrush(
-                    (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#C62828"));
-            }
+        private void CloseButton_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
         }
 
         private List<SelectableOrphanCandidate> GetSelectedItems()
@@ -171,8 +145,7 @@ namespace Purge.UI
             var selected = GetSelectedItems();
             if (selected.Count == 0)
             {
-                MessageBox.Show(Loc.T("Msg_SelectToOpen"), Loc.T("Common_NotSelected"),
-                    MessageBoxButton.OK, MessageBoxImage.Information);
+                ShowResult(Loc.T("Msg_SelectToOpen"));
                 return;
             }
 
@@ -194,7 +167,7 @@ namespace Purge.UI
             }
         }
 
-        private void DeleteButton_Click(object sender, RoutedEventArgs e)
+        private async void DeleteButton_Click(object sender, RoutedEventArgs e)
         {
             if (_isBusy)
             {
@@ -204,16 +177,12 @@ namespace Purge.UI
             var selected = GetSelectedItems();
             if (selected.Count == 0)
             {
-                MessageBox.Show(Loc.T("Msg_SelectToDelete"), Loc.T("Common_NotSelected"),
-                    MessageBoxButton.OK, MessageBoxImage.Information);
+                ShowResult(Loc.T("Msg_SelectToDelete"));
                 return;
             }
 
-            bool dryRun = DryRunToggle.IsChecked == true;
-
             // 複数選択の一括削除はPro機能。無料版では1件ずつ削除してもらう。
-            // (テスト実行は無料版でも複数選択で試せるようにして、Pro購入の判断材料にする)
-            if (!dryRun && selected.Count > 1 && !LicenseState.IsProUnlocked)
+            if (selected.Count > 1 && !LicenseState.IsProUnlocked)
             {
                 var purchaseConfirm = MessageBox.Show(
                     Loc.F("Msg_OrphanBatchPro", selected.Count),
@@ -225,31 +194,27 @@ namespace Purge.UI
                 return;
             }
 
-            // 削除前の確認は挟まない。その代わり、実際に消す場合は控え(バックアップ)を必ず作り、
-            // 削除直後に「戻す」から復元できるようにする。
-            if (!dryRun)
+            // 削除前の確認は挟まない。その代わり、控え(バックアップ)を必ず作り、
+            // 削除直後に「戻す」から復元できるようにする。控えを作れなければ削除しない。
+            string manifestPath;
+            try
             {
-                string manifestPath;
-                try
-                {
-                    manifestPath = _backupWriter.Write(selected.Select(ToResidueItem).ToList());
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(Loc.F("Msg_ManifestFailed", ex.Message),
-                        Loc.T("Common_BackupFailed"), MessageBoxButton.OK, MessageBoxImage.Error);
-                    return;
-                }
-
-                _lastBackupManifestPath = manifestPath;
-                _log.Info("OrphanBackup", "削除前バックアップを作成", manifestPath);
+                manifestPath = _backupWriter.Write(selected.Select(ToResidueItem).ToList());
+            }
+            catch (Exception ex)
+            {
+                ShowResult(Loc.F("Msg_PreBackupFailed", ex.Message));
+                return;
             }
 
-            int deletedCount = 0, goneCount = 0, failCount = 0, dryRunCount = 0;
+            _lastBackupManifestPath = manifestPath;
+            _log.Info("OrphanBackup", "削除前バックアップを作成", manifestPath);
+
+            int deletedCount = 0, goneCount = 0, failCount = 0;
 
             foreach (var item in selected)
             {
-                var result = _remover.Remove(ToResidueItem(item), dryRun, out var failureDetail);
+                var result = _remover.Remove(ToResidueItem(item), dryRun: false, out var failureDetail);
                 item.LastResult = result;
                 switch (result)
                 {
@@ -258,9 +223,6 @@ namespace Purge.UI
                         break;
                     case RemovalResult.AlreadyGone:
                         goneCount++;
-                        break;
-                    case RemovalResult.DryRun:
-                        dryRunCount++;
                         break;
                     default:
                         failCount++;
@@ -271,13 +233,6 @@ namespace Purge.UI
                         _failureReasons[item.FullPath] = reason;
                         break;
                 }
-            }
-
-            if (dryRun)
-            {
-                ResultText.Text = Loc.F("Msg_CheckDone", dryRunCount);
-                ResultText.Visibility = Visibility.Visible;
-                return;
             }
 
             // 完了した項目は一覧から外し、失敗した項目だけを理由付きで残す。
@@ -293,9 +248,21 @@ namespace Purge.UI
             UpdateTitle();
             UpdateEmptyState();
 
-            ResultText.Text = Loc.F("Orphan_ResultSummary", deletedCount, goneCount, failCount);
-            ResultText.Visibility = Visibility.Visible;
+            var resultLines = new List<string>
+            {
+                Loc.F("Orphan_ResultSummary", deletedCount, goneCount, failCount),
+            };
+            resultLines.AddRange(selected
+                .Where(i => i.LastResult == RemovalResult.Failed
+                    || i.LastResult == RemovalResult.NotSupported)
+                .Select(i => Loc.F("Orphan_ResultFailureLine", i.FolderName,
+                    string.IsNullOrWhiteSpace(i.FailureReason) ? Loc.T("Result_Failed") : i.FailureReason)));
+            ShowResult(string.Join(Environment.NewLine, resultLines));
             UndoButton.Visibility = Visibility.Visible;
+
+            // 削除後は自動で再スキャンし、残りが無いことをこの画面で確かめる。
+            // 再スキャン手段が無い場合は、削除結果で更新済みの一覧と空表示がその確認になる。
+            await RescanAsync();
         }
 
         private async void UndoButton_Click(object sender, RoutedEventArgs e)
@@ -308,13 +275,11 @@ namespace Purge.UI
             try
             {
                 var restored = _restorer.Restore(_lastBackupManifestPath);
-                ResultText.Text = Loc.F("Msg_RestoreDone", restored);
-                ResultText.Visibility = Visibility.Visible;
+                ShowResult(Loc.F("Msg_RestoreDone", restored));
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, Loc.T("Common_Error"),
-                    MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowResult(ex.Message);
                 return;
             }
 
@@ -394,7 +359,7 @@ namespace Purge.UI
         {
             Category = ResidueCategory.MftFile,
             Location = item.FullPath,
-            Detail = "対応アプリ不明フォルダとして検出",
+            Detail = Loc.T("Orphan_DetailDetected"),
         };
 
         private void ExcludeButton_Click(object sender, RoutedEventArgs e)
@@ -402,8 +367,7 @@ namespace Purge.UI
             var selected = GetSelectedItems();
             if (selected.Count == 0)
             {
-                MessageBox.Show(Loc.T("Msg_SelectToExclude"), Loc.T("Common_NotSelected"),
-                    MessageBoxButton.OK, MessageBoxImage.Information);
+                ShowResult(Loc.T("Msg_SelectToExclude"));
                 return;
             }
 
@@ -421,8 +385,7 @@ namespace Purge.UI
             UpdateTitle();
             UpdateEmptyState();
             _log.Info("OrphanDetect", "対応アプリ不明フォルダを除外リストに追加", $"{selected.Count}件");
-            MessageBox.Show(Loc.F("Msg_ExcludeDone", selected.Count),
-                Loc.T("Title_Exclude"), MessageBoxButton.OK, MessageBoxImage.Information);
+            ShowResult(Loc.F("Msg_ExcludeDone", selected.Count));
         }
 
         private void ExportButton_Click(object sender, RoutedEventArgs e)

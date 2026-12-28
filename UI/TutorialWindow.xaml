@@ -11,13 +11,13 @@
         ExtendsContentIntoTitleBar="True" WindowStartupLocation="CenterOwner">
     <Window.Resources>
         <Style x:Key="TutorialHeading" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="Margin" Value="0,18,0,6"/>
+            <Setter Property="Margin" Value="0,20,0,8"/>
         </Style>
         <Style x:Key="TutorialBody" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="14"/>
             <Setter Property="LineHeight" Value="22"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
@@ -25,7 +25,7 @@
             <Setter Property="Stretch" Value="Uniform"/>
             <Setter Property="MaxWidth" Value="600"/>
             <Setter Property="HorizontalAlignment" Value="Left"/>
-            <Setter Property="Margin" Value="0,8,0,4"/>
+            <Setter Property="Margin" Value="0,8,0,0"/>
             <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality"/>
         </Style>
     </Window.Resources>
@@ -38,20 +38,11 @@
 
         <ui:TitleBar Grid.Row="0" Title="{loc:Loc Menu_Tutorial}" Margin="{StaticResource TitleBarResizeGapMargin}"/>
 
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="14,10,14,10">
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="16,12,16,12">
             <StackPanel>
-                <TextBlock Text="{loc:Loc Tutorial_Main_Title}" Style="{StaticResource TutorialHeading}" Margin="0,0,0,6"/>
+                <TextBlock Text="{loc:Loc Tutorial_Main_Title}" Style="{StaticResource TutorialHeading}" Margin="0,0,0,8"/>
                 <TextBlock Text="{loc:Loc Tutorial_Main_Body}" Style="{StaticResource TutorialBody}"/>
                 <Image Source="Assets/Tutorial/main_overview.png" Style="{StaticResource TutorialImage}"/>
-
-                <TextBlock Text="{loc:Loc Tutorial_Safe_Title}" Style="{StaticResource TutorialHeading}"/>
-                <TextBlock Text="{loc:Loc Tutorial_Safe_Body}" Style="{StaticResource TutorialBody}"/>
-                <StackPanel Orientation="Horizontal">
-                    <Image Source="Assets/Tutorial/badge_safe.png" Stretch="None" Margin="0,8,12,4"
-                           RenderOptions.BitmapScalingMode="HighQuality"/>
-                    <Image Source="Assets/Tutorial/badge_live.png" Stretch="None" Margin="0,8,0,4"
-                           RenderOptions.BitmapScalingMode="HighQuality"/>
-                </StackPanel>
 
                 <TextBlock Text="{loc:Loc Tutorial_Residue_Title}" Style="{StaticResource TutorialHeading}"/>
                 <TextBlock Text="{loc:Loc Tutorial_Residue_Body}" Style="{StaticResource TutorialBody}"/>
@@ -69,12 +60,15 @@
                 <TextBlock Text="{loc:Loc Tutorial_Restore_Title}" Style="{StaticResource TutorialHeading}"/>
                 <TextBlock Text="{loc:Loc Tutorial_Restore_Body}" Style="{StaticResource TutorialBody}"/>
                 <Image Source="Assets/Tutorial/menu_more.png" Stretch="None" HorizontalAlignment="Left"
-                       Margin="0,8,0,4" RenderOptions.BitmapScalingMode="HighQuality"/>
+                       Margin="0,8,0,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+
+                <TextBlock Text="{loc:Loc Tutorial_Pro_Title}" Style="{StaticResource TutorialHeading}"/>
+                <TextBlock Text="{loc:Loc Tutorial_Pro_Body}" Style="{StaticResource TutorialBody}"/>
             </StackPanel>
         </ScrollViewer>
 
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="14,0,14,14">
-            <ui:Button Content="{loc:Loc Common_Close}" Appearance="Primary" Click="CloseButton_Click"/>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="16,0,16,16">
+            <ui:Button Content="{loc:Loc Common_Close}" Click="CloseButton_Click"/>
         </StackPanel>
     </Grid>
 </ui:FluentWindow>

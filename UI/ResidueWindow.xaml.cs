@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -409,6 +409,8 @@ namespace Purge.UI
                     Loc.T("Common_Error"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
+
+        private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
 
         private static string EscapeCsv(string? value)
         {

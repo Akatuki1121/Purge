@@ -7,7 +7,22 @@
         <ResourceDictionary>
             <!-- WPF-UIのTitleBarはウィンドウ最上端までHTCAPTIONを返し、WindowChromeの上辺リサイズ枠を覆ってしまう。
                  TitleBarの上に隙間を空けて、上辺ドラッグでの高さ変更を可能にする。 -->
-            <Thickness x:Key="TitleBarResizeGapMargin">0,4,0,0</Thickness>
+                        <Thickness x:Key="TitleBarResizeGapMargin">0,4,0,0</Thickness>
+            <!-- 余白と色の共通値。画面縁16・段の間12・部品の間8(4px刻み)。
+                 色はアイコンのネイビー #14365E から作る。 -->
+            <Thickness x:Key="PageMargin">16,12,16,8</Thickness>
+            <Thickness x:Key="PageBottomMargin">16,0,16,16</Thickness>
+            <SolidColorBrush x:Key="PurgeNavyBrush" Color="#14365E"/>
+            <SolidColorBrush x:Key="PurgeTextBrush" Color="#1C2B3A"/>
+            <SolidColorBrush x:Key="PurgeSubTextBrush" Color="#5A6B7D"/>
+            <SolidColorBrush x:Key="PurgeSurfaceBrush" Color="#F2F6FA"/>
+            <SolidColorBrush x:Key="PurgeBorderBrush" Color="#D3DEE9"/>
+            <SolidColorBrush x:Key="PurgeSelectedBrush" Color="#DCE8F4"/>
+            <!-- WPF-UIのAppearance="Danger"は背景赤に対し既定の文字色のコントラストが弱いため、白文字を明示する -->
+            <Style x:Key="DangerButtonReadable" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+                <Setter Property="Appearance" Value="Danger"/>
+                <Setter Property="Foreground" Value="White"/>
+            </Style>
             <ResourceDictionary.MergedDictionaries>
                 <ui:ThemesDictionary Theme="Light"/>
                 <ui:ControlsDictionary/>
