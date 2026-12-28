@@ -20,9 +20,9 @@
 
   <Fragment>
     <UI Id="PurgeInstallDir">
-      <TextStyle Id="WixUI_Font_Normal" FaceName="Tahoma" Size="8" />
-      <TextStyle Id="WixUI_Font_Bigger" FaceName="Tahoma" Size="12" />
-      <TextStyle Id="WixUI_Font_Title" FaceName="Tahoma" Size="9" Bold="yes" />
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Yu Gothic UI" Size="8" />
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Yu Gothic UI" Size="12" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Yu Gothic UI" Size="9" Bold="yes" />
 
       <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
 
@@ -92,8 +92,8 @@
         <Control Id="BannerLine" Type="Line" X="0" Y="44" Width="373" Height="0" />
         <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="373" Height="0" />
 
-        <Control Id="StartMenuCheck" Type="CheckBox" X="20" Y="65" Width="320" Height="18" Property="INSTALLSTARTMENUSHORTCUT" CheckBoxValue="1" Text="!(loc.ShortcutsDlgStartMenu)" />
-        <Control Id="DesktopCheck" Type="CheckBox" X="20" Y="90" Width="320" Height="18" Property="INSTALLDESKTOPSHORTCUT" CheckBoxValue="1" Text="!(loc.ShortcutsDlgDesktop)" />
+        <Control Id="StartMenuCheck" Type="CheckBox" X="25" Y="65" Width="320" Height="18" Property="INSTALLSTARTMENUSHORTCUT" CheckBoxValue="1" Text="!(loc.ShortcutsDlgStartMenu)" />
+        <Control Id="DesktopCheck" Type="CheckBox" X="25" Y="89" Width="320" Height="18" Property="INSTALLDESKTOPSHORTCUT" CheckBoxValue="1" Text="!(loc.ShortcutsDlgDesktop)" />
       </Dialog>
     </UI>
   </Fragment>

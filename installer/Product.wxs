@@ -106,6 +106,8 @@
 
     <ui:WixUI Id="PurgeInstallDir" InstallDirectory="INSTALLFOLDER" />
     <WixVariable Id="WixUILicenseRtf" Value="!(loc.LicenseRtfPath)" />
+    <WixVariable Id="WixUIBannerBmp" Value="Assets\banner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="Assets\dialog.bmp" />
     <UIRef Id="WixUI_ErrorProgressText" />
 
   </Package>
